@@ -53,7 +53,7 @@ Cross-Origin-Embedder-Policy: require-corp
 
 Si faltan, la app funciona igual, pero con un solo hilo en el modo procesador (WebGPU no se ve afectado).
 
-- **Netlify** y **Cloudflare Pages**: ya incluido en `public/_headers`.
+- **Netlify**: ya incluido en `public/_headers`. (Cloudflare Pages lee el mismo archivo, pero no acepta archivos de más de 25 MB y tres modelos pesan unos 31–33 MB.)
 - **Vercel**: `headers` en `vercel.json`.
 - **nginx**: `add_header` con las dos cabeceras.
 - **GitHub Pages** no permite cabeceras propias, así que ahí queda con un hilo.
