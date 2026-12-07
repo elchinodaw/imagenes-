@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FotoMejora · Benchmark</title><link rel="stylesheet" href="/src/proto/proto.css" /></head>
+<body>
+<header><h1>FotoMejora <small>benchmark de rendimiento</small></h1><p id="caps">Detectando aceleración…</p></header>
+<main>
+  <section class="panel">
+    <p>Mide cada modelo por tesela y el pipeline completo con fotos sintéticas (12 MP a x1, 1 MP a x2, 2 MP a x2 en "Máximo"). La primera vez descarga los modelos (~100 MB en total) y quedan en caché.</p>
+    <div class="row">
+      <label>Backend <select id="be"><option value="auto">Automático</option><option value="wasm">Forzar WASM</option></select></label>
+      <label><input type="checkbox" id="full" checked /> Incluir pipeline completo</label>
+      <button id="go">Ejecutar benchmark</button>
+      <button id="copy" disabled>Copiar resultados (JSON)</button>
+    </div>
+    <p id="status" aria-live="polite"></p>
+    <table id="tbl"><thead><tr><th>Prueba</th><th>Primera ejecución</th><th>Mediana</th><th>s por MP de salida</th><th>Notas</th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+<style>table{border-collapse:collapse;margin-top:10px;width:100%}td,th{border-bottom:1px solid #8884;padding:4px 8px;text-align:left;font-variant-numeric:tabular-nums}</style>
+<script type="module" src="/src/bench/main.ts"></script>
+</body></html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FotoMejora · Prototipo del pipeline (etapa 2)</title>
+<link rel="stylesheet" href="/src/proto/proto.css" />
+</head>
+<body>
+<header><h1>FotoMejora <small>prototipo del pipeline · etapa 2</small></h1><p id="caps">Detectando aceleración…</p></header>
+<main>
+  <section class="panel" id="input">
+    <div id="drop" tabindex="0" role="button" aria-label="Elegir o soltar una foto">Soltá una foto acá, pegala (Ctrl+V) o <label class="link">elegí un archivo<input type="file" id="file" accept="image/*" hidden /></label></div>
+    <div class="row">
+      <label>Preset <select id="preset"><option value="natural">Natural</option><option value="equilibrado" selected>Equilibrado</option><option value="maximo">Máximo</option></select></label>
+      <label>Ampliación <select id="scale"><option value="auto" selected>Automática</option><option value="1">x1</option><option value="2">x2</option><option value="4">x4</option></select></label>
+      <label><input type="checkbox" id="classic" /> Solo clásico (sin IA)</label>
+      <label><input type="checkbox" id="wasm" /> Forzar WASM</label>
+      <button id="go" disabled>Mejorar</button>
+    </div>
+    <ul id="diag" aria-live="polite"></ul>
+    <p id="planinfo"></p>
+  </section>
+  <section class="panel" id="prog" hidden>
+    <div class="bar"><div id="barfill"></div></div>
+    <p><span id="stage"></span> <span id="eta"></span> <button id="cancel">Cancelar</button></p>
+  </section>
+  <section class="panel" id="out" hidden>
+    <div class="row">
+      <label>Intensidad <input type="range" id="intensity" min="0" max="100" value="100" /> <output id="ival">100%</output></label>
+      <label>Comparar <input type="range" id="split" min="0" max="100" value="50" /></label>
+      <label><input type="checkbox" id="z100" checked /> Vista al 100%</label>
+      <button id="save">Descargar PNG</button>
+      <span id="info"></span>
+    </div>
+    <div id="viewer"><div id="stack"><canvas id="cOrig"></canvas><canvas id="cRes"></canvas><div id="divider"></div></div></div>
+  </section>
+  <dialog id="dl"><form method="dialog"><h2>Descarga de modelos</h2><p>Para esta foto hacen falta estos modelos (se guardan en el navegador y no se vuelven a bajar):</p><ul id="dllist"></ul><p id="dltotal"></p><menu><button value="no">Cancelar</button><button value="ok" autofocus>Descargar y mejorar</button></menu></form></dialog>
+</main>
+<script type="module" src="/src/proto/main.ts"></script>
+</body>
+</html>

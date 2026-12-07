@@ -1,0 +1,80 @@
+{
+ "01_nocturna": {
+  "desc": "Noche, subexpuesta, ruido ISO alto",
+  "input": "01_nocturna/input.jpg",
+  "ref": "01_nocturna/ref.png",
+  "refScale": 1
+ },
+ "02_desenfocada": {
+  "desc": "Desenfoque gaussiano σ1.7",
+  "input": "02_desenfocada/input.jpg",
+  "ref": "02_desenfocada/ref.png",
+  "refScale": 1
+ },
+ "03_640px": {
+  "desc": "640 px, ampliar x2",
+  "input": "03_640px/input.jpg",
+  "ref": "03_640px/ref.png",
+  "refScale": 2
+ },
+ "04_jpeg_fuerte": {
+  "desc": "JPEG calidad 12",
+  "input": "04_jpeg_fuerte/input.jpg",
+  "ref": "04_jpeg_fuerte/ref.png",
+  "refScale": 1
+ },
+ "05_paisaje_nublado": {
+  "desc": "Paisaje nublado, bajo contraste, bruma",
+  "input": "05_paisaje_nublado/input.jpg",
+  "ref": "05_paisaje_nublado/ref.png",
+  "refScale": 1
+ },
+ "06_retrato": {
+  "desc": "Retrato chico con ruido y JPEG, ampliar x2",
+  "input": "06_retrato/input.jpg",
+  "ref": "06_retrato/ref.png",
+  "refScale": 2
+ },
+ "07_texto": {
+  "desc": "Cartel con letras, chico y JPEG, ampliar x2",
+  "input": "07_texto/input.jpg",
+  "ref": "07_texto/ref.png",
+  "refScale": 2
+ },
+ "08_escaneada": {
+  "desc": "Escaneo antiguo: sepia, desvaída, grano, polvo, blanda",
+  "input": "08_escaneada/input.jpg",
+  "ref": "08_escaneada/ref.png",
+  "refScale": 1
+ },
+ "09_perfecta": {
+  "desc": "Foto ya buena: no debe empeorar",
+  "input": "09_perfecta/input.jpg",
+  "ref": null,
+  "refScale": 1
+ },
+ "09b_perfecta_x2": {
+  "desc": "Foto buena reducida a la mitad: x2 debe acercarse al original nítido",
+  "input": "09b_perfecta_x2/input.jpg",
+  "ref": "09b_perfecta_x2/ref.png",
+  "refScale": 2
+ },
+ "10a_textura_piedra": {
+  "desc": "Microtextura con ruido moderado",
+  "input": "10a_textura_piedra/input.jpg",
+  "ref": "10a_textura_piedra/ref.png",
+  "refScale": 1
+ },
+ "10b_textura_piel": {
+  "desc": "Microtextura con ruido moderado",
+  "input": "10b_textura_piel/input.jpg",
+  "ref": "10b_textura_piel/ref.png",
+  "refScale": 1
+ },
+ "10c_textura_pasto": {
+  "desc": "Microtextura con ruido moderado",
+  "input": "10c_textura_pasto/input.jpg",
+  "ref": "10c_textura_pasto/ref.png",
+  "refScale": 1
+ }
+}

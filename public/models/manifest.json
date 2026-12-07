@@ -1,0 +1,159 @@
+{
+ "version": 1,
+ "models": {
+  "compact-dn100": {
+   "scale": 4,
+   "dynamic": true,
+   "fixedTile": null,
+   "multiple": 1,
+   "files": {
+    "fp16": {
+     "file": "compact-dn100.fp16.onnx.gz",
+     "bytes": 2283474,
+     "rawBytes": 2463076,
+     "sha256": "56744be9fbc58f7a2c3363da085fd8dd1f5daa3474db1a322998b26c9ccd0a7c"
+    },
+    "w16": {
+     "file": "compact-dn100.w16.onnx.gz",
+     "bytes": 2283717,
+     "rawBytes": 2465858,
+     "sha256": "a33606079250867b24457b1a3fcabaf310ffe0add5187faf895219ef4ad8ac8c"
+    }
+   },
+   "license": "BSD-3-Clause",
+   "source": "https://github.com/xinntao/Real-ESRGAN"
+  },
+  "compact-dn50": {
+   "scale": 4,
+   "dynamic": true,
+   "fixedTile": null,
+   "multiple": 1,
+   "files": {
+    "fp16": {
+     "file": "compact-dn50.fp16.onnx.gz",
+     "bytes": 2283553,
+     "rawBytes": 2463076,
+     "sha256": "cee8118ed871950ecca2aca9def34d1e9a784cbba6279fb870fe6994832e3b3f"
+    },
+    "w16": {
+     "file": "compact-dn50.w16.onnx.gz",
+     "bytes": 2283862,
+     "rawBytes": 2465858,
+     "sha256": "c54889dcd7de77cfe8816af44260a9618a91a276097b6868d6136c44e82690c1"
+    }
+   },
+   "license": "BSD-3-Clause",
+   "source": "https://github.com/xinntao/Real-ESRGAN"
+  },
+  "compact-dn0": {
+   "scale": 4,
+   "dynamic": true,
+   "fixedTile": null,
+   "multiple": 1,
+   "files": {
+    "fp16": {
+     "file": "compact-dn0.fp16.onnx.gz",
+     "bytes": 2283207,
+     "rawBytes": 2463076,
+     "sha256": "d3f03c58c377cc9c625385bb5bb756d9b6cf6edb1c67f98a1875ab590af0996c"
+    },
+    "w16": {
+     "file": "compact-dn0.w16.onnx.gz",
+     "bytes": 2283515,
+     "rawBytes": 2465858,
+     "sha256": "4e3852b0176c1e2c620cef045be9a53bd7d83eaf2ee752970de09cf18a180b47"
+    }
+   },
+   "license": "BSD-3-Clause",
+   "source": "https://github.com/xinntao/Real-ESRGAN"
+  },
+  "esrgan-x4plus": {
+   "scale": 4,
+   "dynamic": true,
+   "fixedTile": null,
+   "multiple": 1,
+   "files": {
+    "fp16": {
+     "file": "esrgan-x4plus.fp16.onnx.gz",
+     "bytes": 30997592,
+     "rawBytes": 33831085,
+     "sha256": "f181d434058cdb96bf1a3f976b07ff43314f9d3a4b98913dcaa819c8fa83162c"
+    },
+    "w16": {
+     "file": "esrgan-x4plus.w16.onnx.gz",
+     "bytes": 31004409,
+     "rawBytes": 34004733,
+     "sha256": "f486fc79b66b8668f3ad23584b7bf2bc0c687f85be2d3a304fc47d7f883e6f3f"
+    }
+   },
+   "license": "BSD-3-Clause",
+   "source": "https://github.com/xinntao/Real-ESRGAN"
+  },
+  "esrgan-x2plus": {
+   "scale": 2,
+   "dynamic": true,
+   "fixedTile": null,
+   "multiple": 2,
+   "files": {
+    "fp16": {
+     "file": "esrgan-x2plus.fp16.onnx.gz",
+     "bytes": 31042613,
+     "rawBytes": 33844128,
+     "sha256": "ea87128e9ee59007576267995560137d775b80529bee9b07e4a0a3c27d1d0226"
+    },
+    "w16": {
+     "file": "esrgan-x2plus.w16.onnx.gz",
+     "bytes": 31049539,
+     "rawBytes": 34057925,
+     "sha256": "f1dd20279c3fa8c30d545fabd008831e3c4c9db5e64937544a07ca1cbac98182"
+    }
+   },
+   "license": "BSD-3-Clause",
+   "source": "https://github.com/xinntao/Real-ESRGAN"
+  },
+  "scunet-real": {
+   "scale": 1,
+   "dynamic": false,
+   "fixedTile": 256,
+   "multiple": 256,
+   "files": {
+    "fp16": {
+     "file": "scunet-real.fp16.onnx.gz",
+     "bytes": 33338328,
+     "rawBytes": 59239502,
+     "sha256": "d0e6438e8ad5576627607fa9c13354f2309db26568d161bd5852aaeed77d35ea"
+    },
+    "w16": {
+     "file": "scunet-real.w16.onnx.gz",
+     "bytes": 33345736,
+     "rawBytes": 59322467,
+     "sha256": "4f8ea3d93f4fd7deeaae94d70db5dedf4e60a90c18900f805b1cdbadec8975c8"
+    }
+   },
+   "license": "Apache-2.0",
+   "source": "https://github.com/cszn/SCUNet"
+  },
+  "yunet": {
+   "scale": 1,
+   "dynamic": true,
+   "fixedTile": null,
+   "multiple": 32,
+   "files": {
+    "fp16": {
+     "file": "yunet.onnx.gz",
+     "bytes": 202492,
+     "rawBytes": 232589,
+     "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+    },
+    "w16": {
+     "file": "yunet.onnx.gz",
+     "bytes": 202492,
+     "rawBytes": 232589,
+     "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"
+    }
+   },
+   "license": "MIT",
+   "source": "https://github.com/opencv/opencv_zoo"
+  }
+ }
+}

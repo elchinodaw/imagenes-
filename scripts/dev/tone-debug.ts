@@ -1,0 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { loadRGBA } from './load';
+import { fromRGBA } from '../../src/core/image';
+import { diagnose } from '../../src/core/diagnose';
+import { makePlan } from '../../src/core/plan';
+import { prepareTone } from '../../src/core/tone';
+const c = process.argv[2] || '09_perfecta';
+const cases = JSON.parse(readFileSync('test/images/cases.json', 'utf8'));
+const img = fromRGBA(loadRGBA('test/images/' + cases[c].input));
+const d = diagnose(img, { jpegQuality: null, faces: [] });
+const plan = makePlan(d, { preset: 'equilibrado', scale: 'auto', fine: { noise: 1, detail: 1, clarity: 1, color: 1, grain: 1 } }, { backend: 'webgpu' });
+const t = prepareTone(img, plan.tone, [], false);
+console.log({ tone: plan.tone, bp: t.p.blackPoint, wp: t.p.whitePoint, anchor: t.anchor, compress: t.compress, sk: t.shadowKnee, hk: t.highlightKnee, exp: d.exposure, dr: d.dynamicRange });

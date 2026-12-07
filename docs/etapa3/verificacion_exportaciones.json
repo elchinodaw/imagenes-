@@ -1,0 +1,92 @@
+{
+ "exif_gps-mejorada.jpg": {
+  "formato": "JPEG",
+  "tamaño": "1024x1536",
+  "modo": "RGB",
+  "marca": "Canon",
+  "modelo": "EOS Prueba",
+  "fecha": "2024:05:01 10:20:30",
+  "orientacion": 1,
+  "gps": false,
+  "calidad_jpeg": 95,
+  "ok": true
+ },
+ "exif_gps-mejorada.png": {
+  "formato": "PNG",
+  "tamaño": "1024x1536",
+  "modo": "RGB",
+  "marca": "Canon",
+  "modelo": "EOS Prueba",
+  "fecha": "2024:05:01 10:20:30",
+  "orientacion": 1,
+  "gps": false,
+  "srgb": true,
+  "ok": true
+ },
+ "exif_gps-mejorada.webp": {
+  "formato": "WEBP",
+  "tamaño": "1024x1536",
+  "modo": "RGB",
+  "marca": "Canon",
+  "modelo": "EOS Prueba",
+  "fecha": "2024:05:01 10:20:30",
+  "orientacion": 1,
+  "gps": false,
+  "ok": true
+ },
+ "fotos-mejoradas.zip": {
+  "archivos": [
+   "exif_gps-mejorada.jpg",
+   "input-mejorada.jpg",
+   "input-mejorada-2.jpg"
+  ],
+  "integridad": "ok",
+  "imagenes": [
+   {
+    "formato": "JPEG",
+    "tamaño": "1024x1536",
+    "modo": "RGB",
+    "marca": "Canon",
+    "modelo": "EOS Prueba",
+    "fecha": "2024:05:01 10:20:30",
+    "orientacion": 1,
+    "gps": false,
+    "calidad_jpeg": 95
+   },
+   {
+    "formato": "JPEG",
+    "tamaño": "1024x1536",
+    "modo": "RGB",
+    "marca": null,
+    "modelo": null,
+    "fecha": null,
+    "orientacion": null,
+    "gps": false,
+    "calidad_jpeg": 95
+   },
+   {
+    "formato": "JPEG",
+    "tamaño": "2400x1600",
+    "modo": "RGB",
+    "marca": null,
+    "modelo": null,
+    "fecha": null,
+    "orientacion": null,
+    "gps": false,
+    "calidad_jpeg": 95
+   }
+  ]
+ },
+ "sinexif_exif_gps-mejorada.jpg": {
+  "formato": "JPEG",
+  "tamaño": "1024x1536",
+  "modo": "RGB",
+  "marca": null,
+  "modelo": null,
+  "fecha": null,
+  "orientacion": null,
+  "gps": false,
+  "calidad_jpeg": 95,
+  "ok": true
+ }
+}

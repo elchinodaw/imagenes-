@@ -1,0 +1,17 @@
+{
+ "version": "1.31.1",
+ "runtime": {
+  "webgpu": {
+   "file": "ort-wasm-simd-threaded.asyncify.wasm.gz",
+   "bytes": 7131690,
+   "rawBytes": 28747738,
+   "sha256": "ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"
+  },
+  "wasm": {
+   "file": "ort-wasm-simd-threaded.wasm.gz",
+   "bytes": 3827372,
+   "rawBytes": 14848852,
+   "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+  }
+ }
+}

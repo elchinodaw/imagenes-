@@ -1,0 +1,133 @@
+{
+ "checks": [
+  {
+   "name": "Accesibilidad axe (inicio): sin violaciones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Orientación EXIF aplicada al abrir (384×256 acostada → 256×384)",
+   "ok": true,
+   "detail": "256×384"
+  },
+  {
+   "name": "Diagnóstico en palabras",
+   "ok": true,
+   "detail": "La foto necesita bastante ayuda: tiene poca resolución y bajo contraste."
+  },
+  {
+   "name": "Diálogo muestra peso de cada descarga antes de bajar",
+   "ok": true,
+   "detail": "Motor de IA (ONNX Runtime): 3,7 MBDetector de rostros: 198 KBNitidez y ampliación (IA rápida): 2,2 MB"
+  },
+  {
+   "name": "Runtime ORT bajado comprimido (.wasm.gz) y no el .wasm crudo",
+   "ok": true,
+   "detail": "ort.wasm.bundle.min-i4S7ynHW.js, ort-wasm-simd-threaded.wasm.gz, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.mjs, ort-wasm-simd-threaded.mjs"
+  },
+  {
+   "name": "Modelos en caché informados",
+   "ok": true,
+   "detail": "17 MB (3 archivos)"
+  },
+  {
+   "name": "Intensidad 0 % = original exacto en pantalla",
+   "ok": true,
+   "detail": "dif. máx 0"
+  },
+  {
+   "name": "Intensidad 100 % ≠ original",
+   "ok": true,
+   "detail": "dif. máx 20"
+  },
+  {
+   "name": "Intensidad 50 % queda entre ambos",
+   "ok": true,
+   "detail": "dif 50%=10 vs 100%=20"
+  },
+  {
+   "name": "Botón 100 % → zoom 100 %",
+   "ok": true,
+   "detail": "100 %"
+  },
+  {
+   "name": "Teclado: + acerca, 0 ajusta",
+   "ok": true,
+   "detail": "1.00 → 1.25 → 0.94"
+  },
+  {
+   "name": "Tema oscuro aplicado",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Accesibilidad axe (resultado (oscuro)): sin violaciones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Descargas con nombre \"<original>-mejorada.<ext>\"",
+   "ok": true,
+   "detail": "{\"jpeg\":\"exif_gps-mejorada.jpg\",\"png\":\"exif_gps-mejorada.png\",\"webp\":\"exif_gps-mejorada.webp\",\"jpeg_sinexif\":\"sinexif_exif_gps-mejorada.jpg\"}"
+  },
+  {
+   "name": "Lote: el diálogo ofrece \"no volver a preguntar\"",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Lote: 3 de 3 fotos listas",
+   "ok": true,
+   "detail": "[{\"name\":\"exif_gps-mejorada.jpg\",\"size\":438320},{\"name\":\"input-mejorada.jpg\",\"size\":439500},{\"name\":\"input-mejorada.jpg\",\"size\":1488054}]"
+  },
+  {
+   "name": "Lote: ZIP descargado",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Accesibilidad axe (lote): sin violaciones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Móvil: modo liviano activado por defecto",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Accesibilidad axe (móvil): sin violaciones",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "WebGPU detectado y anunciado",
+   "ok": true,
+   "detail": "Aceleración: GPU (WebGPU)"
+  },
+  {
+   "name": "Sin errores de consola",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Cero peticiones a servidores externos (la foto no sale del equipo)",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "errors": [],
+ "external": [],
+ "axe": {
+  "inicio": [],
+  "resultado (oscuro)": [],
+  "lote": [],
+  "móvil": []
+ },
+ "exported": {
+  "jpeg": "exif_gps-mejorada.jpg",
+  "png": "exif_gps-mejorada.png",
+  "webp": "exif_gps-mejorada.webp",
+  "jpeg_sinexif": "sinexif_exif_gps-mejorada.jpg"
+ }
+}
