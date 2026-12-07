@@ -5,7 +5,7 @@ import type { Caps, ModelFile } from '../ml/models';
 export interface Pending { id: string; bytes: number }
 export interface Loaded { w: number; h: number; srcW: number; srcH: number; reduced: boolean; hasExif: boolean; diag: Diagnosis; preview: { w: number; h: number; rgba: ArrayBuffer } }
 export interface PlanInfo { plan: Plan; pending: Pending[]; estimate: number }
-export interface Result { w: number; h: number; rgba: Uint8ClampedArray<ArrayBuffer>; orig: Uint8ClampedArray<ArrayBuffer>; plan: Plan; diag: Diagnosis; timings: Record<string, number>; backend: string }
+export interface Result { w: number; h: number; rgba: Uint8ClampedArray<ArrayBuffer>; orig: Uint8ClampedArray<ArrayBuffer>; plan: Plan; diag: Diagnosis; timings: Record<string, number>; backend: string; specks: number }
 export interface EncodeCaps { jpeg: boolean; webp: boolean; png: boolean }
 export type Format = 'jpeg' | 'png' | 'webp';
 export interface ExportOpts { intensity: number; format: Format; quality: number; keepExif: boolean; stripGps: boolean }

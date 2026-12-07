@@ -24,7 +24,7 @@ for (const [name, c] of Object.entries<any>(cases)) {
   const ctx = { runner, progress: () => {}, cancelled: () => false };
   const diag = await analyze(img, jq, ctx);
   const scale = c.ref && c.refScale > 1 ? c.refScale : c.ref ? 1 : 'auto';
-  const opts: EnhanceOptions = { preset: (process.env.PRESET as any) || 'equilibrado', scale, fine: { noise: 1, detail: 1, clarity: 1, color: 1, grain: 1 } };
+  const opts: EnhanceOptions = { preset: (process.env.PRESET as any) || 'equilibrado', scale, fine: { noise: 1, detail: 1, clarity: 1, color: 1, grain: 1 }, despeckle: process.env.DESPECKLE !== '0' };
   const ov = (p: any) => {
     if (process.env.SCU_S) p.denoise.strength *= Number(process.env.SCU_S);
     return p;
@@ -46,7 +46,7 @@ for (const [name, c] of Object.entries<any>(cases)) {
   save(`${outDir}/${name}_ia.png`, ai.rgba);
   save(`${outDir}/${name}_clasico.png`, cl.rgba);
   save(`${outDir}/${name}_original.png`, upscaleOriginal(img, plan.outW, plan.outH));
-  log[name] = { labels: diag.labels.map((l) => l.text), faces: diag.faces.length, plan: { out: `${plan.outW}x${plan.outH}`, scale: plan.outScale, pre: plan.preScale, denoise: plan.denoise, sr: plan.sr.model, texture: +plan.texture.toFixed(2), sharpen: plan.sharpen, grain: plan.grain, faceProtect: plan.faceProtect, intensity: plan.suggestedIntensity }, ms: Math.round(tAI), timings: ai.timings };
+  log[name] = { labels: diag.labels.map((l) => l.text), faces: diag.faces.length, plan: { out: `${plan.outW}x${plan.outH}`, scale: plan.outScale, pre: plan.preScale, denoise: plan.denoise, sr: plan.sr.model, texture: +plan.texture.toFixed(2), sharpen: plan.sharpen, grain: plan.grain, faceProtect: plan.faceProtect, intensity: plan.suggestedIntensity }, ms: Math.round(tAI), timings: ai.timings, specks: ai.specks };
   console.log(name, JSON.stringify(log[name]));
 }
 writeFileSync(`${outDir}/log.json`, JSON.stringify(log, null, 1));

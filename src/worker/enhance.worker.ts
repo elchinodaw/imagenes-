@@ -165,7 +165,7 @@ self.onmessage = async (ev: MessageEvent) => {
         });
         const orig = upscaleOriginal(current!.img, plan.outW, plan.outH);
         post(
-          { type: 'result', w: plan.outW, h: plan.outH, rgba: res.rgba.data.buffer, orig: orig.data.buffer, plan, diag: current!.diag, timings: { ...res.timings, wall: performance.now() - t0 }, backend: caps!.backend },
+          { type: 'result', w: plan.outW, h: plan.outH, rgba: res.rgba.data.buffer, orig: orig.data.buffer, plan, diag: current!.diag, timings: { ...res.timings, wall: performance.now() - t0 }, backend: caps!.backend, specks: res.specks },
           [res.rgba.data.buffer, orig.data.buffer],
         );
         break;

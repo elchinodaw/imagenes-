@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { PNG } from 'pngjs';
 import jpeg from 'jpeg-js';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { crc32, extractExif, sanitizeExif, exifSummary, injectJpeg, injectPng, injectWebp } from '../../src/core/exif';
@@ -90,7 +90,11 @@ describe('EXIF', () => {
         const d = mkdtempSync(join(tmpdir(), 'webp-'));
         writeFileSync(join(d, 'x.webp'), w2);
         // ImageMagick debe poder decodificarlo (contenedor VP8X válido)
-        expect(execFileSync('identify', ['-format', '%wx%h', join(d, 'x.webp')]).toString()).toBe('3x2');
+        try {
+          expect(execFileSync('identify', ['-format', '%wx%h', join(d, 'x.webp')]).toString()).toBe('3x2');
+        } finally {
+          rmSync(d, { recursive: true, force: true });
+        }
       }
     }
   });
@@ -122,7 +126,12 @@ describe('codificadores', () => {
     ]);
     const d = mkdtempSync(join(tmpdir(), 'zip-'));
     writeFileSync(join(d, 'a.zip'), z);
-    const out = execFileSync('unzip', ['-t', join(d, 'a.zip')]).toString();
+    let out: string;
+    try {
+      out = execFileSync('unzip', ['-t', join(d, 'a.zip')]).toString();
+    } finally {
+      rmSync(d, { recursive: true, force: true });
+    }
     expect(out).toMatch(/No errors detected/);
     expect(out).toMatch(/ñandú/);
   });

@@ -56,6 +56,7 @@ function opts(): EnhanceOptions {
     fine: fine(),
     classicOnly: $<HTMLInputElement>('classic').checked,
     lite: $<HTMLInputElement>('lite').checked,
+    despeckle: $<HTMLInputElement>('despeckle').checked,
   };
 }
 const fmt = (): Format => (qa<HTMLInputElement>('input[name="fmt"]').find((r) => r.checked)?.value ?? 'jpeg') as Format;
@@ -225,7 +226,7 @@ async function run() {
     $('intReset').textContent = `${sug} %`;
     setIntensity(sug);
     $('secResult').hidden = $('secExport').hidden = false;
-    $('resultInfo').textContent = `${r.w}×${r.h} (${mp(r.w, r.h)}) · ${r.backend === 'webgpu' ? 'GPU' : 'procesador'} · ${secs((performance.now() - t0) / 1000)}`;
+    $('resultInfo').textContent = `${r.w}×${r.h} (${mp(r.w, r.h)}) · ${r.backend === 'webgpu' ? 'GPU' : 'procesador'} · ${secs((performance.now() - t0) / 1000)}${r.specks ? ` · se quitaron ${r.specks} motas de polvo` : ''}`;
     $('stage').textContent = `Listo en ${secs((performance.now() - t0) / 1000)}.`;
     $('saveInfo').textContent = '';
     void refreshCache();
@@ -341,6 +342,7 @@ $('zoom100').addEventListener('click', () => viewer.zoomTo(1));
 for (const r of qa<HTMLInputElement>('input[name="preset"]')) r.addEventListener('change', () => { LS.set('fm-preset', r.value); void refreshPlan(); });
 $('scale').addEventListener('change', () => void refreshPlan());
 $('classic').addEventListener('change', () => void refreshPlan());
+$('despeckle').addEventListener('change', () => void refreshPlan());
 for (const k of ['noise', 'detail', 'clarity', 'color', 'grain']) {
   const i = $<HTMLInputElement>(`f-${k}`);
   const out = i.nextElementSibling as HTMLOutputElement;

@@ -62,6 +62,8 @@ export interface EnhanceOptions {
   fine: FineSettings;
   /** Desactiva toda la IA: bicúbica + ajuste clásico (para comparar). */
   classicOnly?: boolean;
+  /** Quitar motas de polvo (solo actúa si detecta muchas, típico de escaneos). Por defecto, sí. */
+  despeckle?: boolean;
   /** Configuración liviana (móviles): teselas chicas, sin modelos pesados. */
   lite?: boolean;
   maxOutputMP?: number;
@@ -90,6 +92,7 @@ export interface Plan {
   suggestedIntensity: number;
   models: string[];
   warnings: string[];
+  despeckle: boolean;
 }
 
 export interface ToneParams {

@@ -111,6 +111,7 @@ export function makePlan(diag: Diagnosis, opts: EnhanceOptions, caps: PlanCaps):
     grain: (dn > 0.2 || outScale > 1.5 ? 0.35 : 0.15) * opts.fine.grain * (opts.preset === 'maximo' ? 0.7 : 1),
     suggestedIntensity: Math.round((0.55 + 0.45 * diag.severity) * 100) / 100,
     models,
+    despeckle: opts.despeckle !== false,
     warnings,
   };
 }

@@ -1,0 +1,481 @@
+{
+ "01_nocturna": {
+  "labels": [
+   "Escena nocturna (se aclara con moderación)",
+   "Ruido moderado",
+   "Nítida",
+   "Resolución baja (0,88 MP)"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "1200x734",
+   "scale": 1,
+   "pre": 1,
+   "denoise": {
+    "kind": "scunet",
+    "strength": 0.5735008736287255
+   },
+   "sr": "compact-dn0",
+   "texture": 0.63,
+   "sharpen": {
+    "amount": 0.25,
+    "radius": 0.8
+   },
+   "grain": 0.35,
+   "faceProtect": 0,
+   "intensity": 0.83
+  },
+  "ms": 55972,
+  "timings": {
+   "denoise": 41997.877857,
+   "srAndPost": 13662.945111,
+   "post": 1179.8086850000036,
+   "total": 55971.248036000005
+  },
+  "specks": 0
+ },
+ "02_desenfocada": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido bajo",
+   "Poca nitidez",
+   "Resolución baja (0,39 MP)",
+   "Dominante magenta (se corrige con moderación)"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "768x512",
+   "scale": 1,
+   "pre": 1,
+   "denoise": {
+    "kind": "none",
+    "strength": 0.3
+   },
+   "sr": "compact-dn0",
+   "texture": 0.9,
+   "sharpen": {
+    "amount": 0.6402022343305586,
+    "radius": 0.8
+   },
+   "grain": 0.15,
+   "faceProtect": 0,
+   "intensity": 0.91
+  },
+  "ms": 7220,
+  "timings": {
+   "denoise": 0.0010910000128205866,
+   "srAndPost": 7068.668533000004,
+   "post": 479.2534359999845,
+   "total": 7220.178833999991
+  },
+  "specks": 0
+ },
+ "03_640px": {
+  "labels": [
+   "Exposición correcta",
+   "Luces quemadas (2%)",
+   "Ruido bajo",
+   "Nítida",
+   "Resolución baja (0,27 MP)",
+   "Alto rango dinámico",
+   "Dominante magenta (se corrige con moderación)"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "1280x854",
+   "scale": 2,
+   "pre": 1,
+   "denoise": {
+    "kind": "none",
+    "strength": 0.3
+   },
+   "sr": "compact-dn0",
+   "texture": 0.9,
+   "sharpen": {
+    "amount": 0.4,
+    "radius": 1.1
+   },
+   "grain": 0.35,
+   "faceProtect": 0,
+   "intensity": 0.77
+  },
+  "ms": 4339,
+  "timings": {
+   "denoise": 0.0006170000124257058,
+   "srAndPost": 4281.2989649999945,
+   "post": 1171.5063130000199,
+   "total": 4339.43731400001
+  },
+  "specks": 0
+ },
+ "04_jpeg_fuerte": {
+  "labels": [
+   "Exposición correcta",
+   "Luces quemadas (2%)",
+   "Ruido bajo",
+   "Nítida",
+   "Resolución baja (0,39 MP)",
+   "Compresión JPEG fuerte (calidad ≈ 16)",
+   "Color dominante natural (se respeta)"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "768x512",
+   "scale": 1,
+   "pre": 1,
+   "denoise": {
+    "kind": "scunet",
+    "strength": 0.8
+   },
+   "sr": "compact-dn50",
+   "texture": 0.5,
+   "sharpen": {
+    "amount": 0.25,
+    "radius": 0.8
+   },
+   "grain": 0.35,
+   "faceProtect": 0,
+   "intensity": 1
+  },
+  "ms": 22339,
+  "timings": {
+   "denoise": 16250.714953000017,
+   "srAndPost": 6025.3440709999995,
+   "post": 449.93259800001397,
+   "total": 22338.57502000002
+  },
+  "specks": 0
+ },
+ "05_paisaje_nublado": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido bajo",
+   "Nítida",
+   "Resolución baja (0,39 MP)",
+   "Bajo contraste / bruma"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "768x512",
+   "scale": 1,
+   "pre": 1,
+   "denoise": {
+    "kind": "none",
+    "strength": 0.3
+   },
+   "sr": "compact-dn0",
+   "texture": 0.9,
+   "sharpen": {
+    "amount": 0.25,
+    "radius": 0.8
+   },
+   "grain": 0.15,
+   "faceProtect": 0,
+   "intensity": 0.84
+  },
+  "ms": 6208,
+  "timings": {
+   "denoise": 0.0005720000190194696,
+   "srAndPost": 6139.0512260000105,
+   "post": 443.7207940000226,
+   "total": 6208.164276000025
+  },
+  "specks": 0
+ },
+ "06_retrato": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido bajo",
+   "Nítida",
+   "Resolución baja (0,10 MP)",
+   "Bajo contraste / bruma",
+   "Color dominante natural (se respeta)",
+   "1 rostro detectado (proceso conservador)"
+  ],
+  "faces": 1,
+  "plan": {
+   "out": "512x768",
+   "scale": 2,
+   "pre": 1,
+   "denoise": {
+    "kind": "none",
+    "strength": 0.3
+   },
+   "sr": "compact-dn0",
+   "texture": 0.9,
+   "sharpen": {
+    "amount": 0.4,
+    "radius": 1.1
+   },
+   "grain": 0.35,
+   "faceProtect": 0.3126360938588162,
+   "intensity": 0.92
+  },
+  "ms": 2375,
+  "timings": {
+   "denoise": 0.0003260000084992498,
+   "srAndPost": 2359.0025220000243,
+   "post": 480.4227940000128,
+   "total": 2374.4951530000253
+  },
+  "specks": 0
+ },
+ "07_texto": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido bajo",
+   "Nítida",
+   "Resolución baja (0,24 MP)",
+   "Artefactos de compresión",
+   "Bajo contraste / bruma"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "1200x794",
+   "scale": 2,
+   "pre": 1,
+   "denoise": {
+    "kind": "none",
+    "strength": 0.3
+   },
+   "sr": "compact-dn0",
+   "texture": 0.9,
+   "sharpen": {
+    "amount": 0.4,
+    "radius": 1.1
+   },
+   "grain": 0.35,
+   "faceProtect": 0,
+   "intensity": 0.94
+  },
+  "ms": 4086,
+  "timings": {
+   "denoise": 0.000994999980321154,
+   "srAndPost": 4051.9159349999973,
+   "post": 963.2514310000115,
+   "total": 4085.847590999998
+  },
+  "specks": 0
+ },
+ "08_escaneada": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido bajo",
+   "Nitidez mejorable",
+   "Resolución baja (0,96 MP)",
+   "Bajo contraste / bruma",
+   "Dominante cálida (se corrige con moderación)",
+   "1 rostro detectado (proceso conservador)"
+  ],
+  "faces": 1,
+  "plan": {
+   "out": "1200x800",
+   "scale": 1,
+   "pre": 1,
+   "denoise": {
+    "kind": "none",
+    "strength": 0.3
+   },
+   "sr": "compact-dn0",
+   "texture": 0.9,
+   "sharpen": {
+    "amount": 0.43642495791750563,
+    "radius": 0.8
+   },
+   "grain": 0.15,
+   "faceProtect": 0.25,
+   "intensity": 0.92
+  },
+  "ms": 13098,
+  "timings": {
+   "denoise": 0.0005700000037904829,
+   "srAndPost": 12866.737227999984,
+   "post": 1216.2461070000136,
+   "total": 13097.63461400001
+  },
+  "specks": 155
+ },
+ "09_perfecta": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido bajo",
+   "Nítida",
+   "Resolución baja (0,96 MP)",
+   "Color dominante natural (se respeta)",
+   "Foto en buen estado: mejora sutil"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "2400x1600",
+   "scale": 2,
+   "pre": 1,
+   "denoise": {
+    "kind": "none",
+    "strength": 0.3
+   },
+   "sr": "compact-dn0",
+   "texture": 0.9,
+   "sharpen": {
+    "amount": 0.4,
+    "radius": 1.1
+   },
+   "grain": 0.35,
+   "faceProtect": 0,
+   "intensity": 0.57
+  },
+  "ms": 16195,
+  "timings": {
+   "denoise": 0.0009470000222790986,
+   "srAndPost": 15834.368963000015,
+   "post": 4221.253115000087,
+   "total": 16195.433123000024
+  },
+  "specks": 0
+ },
+ "09b_perfecta_x2": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido bajo",
+   "Nítida",
+   "Resolución baja (0,24 MP)",
+   "Color dominante natural (se respeta)"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "1200x800",
+   "scale": 2,
+   "pre": 1,
+   "denoise": {
+    "kind": "scunet",
+    "strength": 0.33201435057609413
+   },
+   "sr": "compact-dn0",
+   "texture": 0.84,
+   "sharpen": {
+    "amount": 0.4,
+    "radius": 1.1
+   },
+   "grain": 0.35,
+   "faceProtect": 0,
+   "intensity": 0.79
+  },
+  "ms": 19999,
+  "timings": {
+   "denoise": 16191.95425499999,
+   "srAndPost": 3742.5855580000207,
+   "post": 966.0502759999945,
+   "total": 19998.60998000001
+  },
+  "specks": 0
+ },
+ "10a_textura_piedra": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido moderado",
+   "Nítida",
+   "Resolución baja (0,39 MP)",
+   "Dominante cálida (se corrige con moderación)"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "768x512",
+   "scale": 1,
+   "pre": 1,
+   "denoise": {
+    "kind": "scunet",
+    "strength": 0.379982882310496
+   },
+   "sr": "compact-dn0",
+   "texture": 0.78,
+   "sharpen": {
+    "amount": 0.25,
+    "radius": 0.8
+   },
+   "grain": 0.35,
+   "faceProtect": 0,
+   "intensity": 0.88
+  },
+  "ms": 23150,
+  "timings": {
+   "denoise": 16528.133703999978,
+   "srAndPost": 6488.424460000009,
+   "post": 532.5561120000202,
+   "total": 23150.362920999993
+  },
+  "specks": 0
+ },
+ "10b_textura_piel": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido bajo",
+   "Nitidez mejorable",
+   "Resolución baja (0,96 MP)",
+   "Bajo contraste / bruma",
+   "Dominante cálida (se corrige con moderación)",
+   "1 rostro detectado (proceso conservador)"
+  ],
+  "faces": 1,
+  "plan": {
+   "out": "1200x797",
+   "scale": 1,
+   "pre": 1,
+   "denoise": {
+    "kind": "none",
+    "strength": 0.3
+   },
+   "sr": "compact-dn0",
+   "texture": 0.9,
+   "sharpen": {
+    "amount": 0.5447327642659934,
+    "radius": 0.8
+   },
+   "grain": 0.15,
+   "faceProtect": 0.383738609276719,
+   "intensity": 0.92
+  },
+  "ms": 13050,
+  "timings": {
+   "denoise": 0.0006299999658949673,
+   "srAndPost": 12831.68485999998,
+   "post": 1203.4840919999988,
+   "total": 13050.391509999987
+  },
+  "specks": 0
+ },
+ "10c_textura_pasto": {
+  "labels": [
+   "Exposición correcta",
+   "Ruido bajo",
+   "Nítida",
+   "Resolución baja (0,96 MP)",
+   "Dominante fría (se corrige con moderación)"
+  ],
+  "faces": 0,
+  "plan": {
+   "out": "1200x800",
+   "scale": 1,
+   "pre": 1,
+   "denoise": {
+    "kind": "scunet",
+    "strength": 0.36992665007482733
+   },
+   "sr": "compact-dn0",
+   "texture": 0.79,
+   "sharpen": {
+    "amount": 0.25,
+    "radius": 0.8
+   },
+   "grain": 0.35,
+   "faceProtect": 0,
+   "intensity": 0.66
+  },
+  "ms": 61131,
+  "timings": {
+   "denoise": 47419.44724800001,
+   "srAndPost": 13337.429197999998,
+   "post": 1131.9570399999502,
+   "total": 61130.56854200002
+  },
+  "specks": 0
+ }
+}

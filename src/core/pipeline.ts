@@ -2,6 +2,7 @@
 // Memoria acotada: nunca se materializa la salida del modelo completa ni la imagen de salida en float;
 // solo la salida final en RGBA8 y bloques de algunas filas.
 import type { Diagnosis, EnhanceOptions, FaceBox, Img, Plan, ProgressFn, RGBA8 } from './types';
+import { removeSpecks } from './specks';
 import { CancelledError } from './types';
 import { cropReflect, newImg, resampleRegion, resize, hash01 } from './image';
 import { diagnose } from './diagnose';
@@ -152,6 +153,8 @@ function bounds(count: number, C: number, scaleOut: number, total: number): numb
 export interface EnhanceResult {
   rgba: RGBA8;
   timings: Timings;
+  /** Motas de polvo quitadas (0 si no se detectó polvo). */
+  specks: number;
 }
 
 /**
@@ -164,6 +167,16 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
   const W = plan.outW, H = plan.outH;
   const sx = W / img.w; // escala salida/entrada (para rostros)
   const sigma = Math.max(diag.noise.sigma, diag.noise.chroma * 0.6);
+
+  // ---- 0. motas de polvo (sobre la entrada: así la reinyección de textura tampoco las devuelve) ----
+  let specks = 0;
+  if (plan.despeckle) {
+    const r = removeSpecks(img, { noiseSigma: sigma, faces: diag.faces });
+    if (r.applied) {
+      img = r.img;
+      specks = r.count;
+    }
+  }
 
   // ---- 1. prescala ----
   let D0 = img;
@@ -309,7 +322,7 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
   timings.post = tPost;
   timings.total = now() - T0;
   ctx.progress('Listo', 1);
-  return { rgba: out, timings };
+  return { rgba: out, timings, specks };
 }
 
 /** Mezcla final controlada por la intensidad, en luz lineal: orig (ya ampliado al tamaño de salida) ↔ resultado. */
