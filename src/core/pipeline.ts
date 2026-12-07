@@ -191,7 +191,7 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
   let D = D0;
   const t1 = now();
   if (plan.denoise.kind === 'scunet' && ctx.runner) {
-    D = await denoiseTiled(D0, ctx.runner, 'scunet-real', 256, 32, plan.denoise.strength, ctx, (k, n) => ctx.progress('Reduciendo ruido (IA)', (k / n) * wDen, `tesela ${k}/${n}`));
+    D = await denoiseTiled(D0, ctx.runner, 'scunet-real', 256, 32, plan.denoise.strength, ctx, (k, n) => ctx.progress('Quitando ruido con IA', (k / n) * wDen, `parte ${k} de ${n}`));
     // el ruido en D0 escala con la prescala (promediar reduce σ)
     returnResidualTexture(D0, D, (sigma / 255) * Math.max(0.5, plan.preScale), 1.6);
   } else if (plan.denoise.kind === 'classic') {
@@ -251,7 +251,7 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
           for (let y = 0; y < rows; y++) blk.d.set(r.d.subarray(c * cols * rows + y * cols, c * cols * rows + (y + 1) * cols), c * NB + y * W + xb[i]);
       }
       doneTiles++;
-      ctx.progress(plan.sr.kind === 'esrgan' ? 'Super-resolución (IA, alta calidad)' : 'Super-resolución (IA)', wDen + (1 - wDen) * (doneTiles / totalTiles) * 0.92, `tesela ${doneTiles}/${totalTiles}`);
+      ctx.progress(`${plan.outScale >= 1.5 ? 'Ampliando' : 'Mejorando la nitidez'} con IA${plan.sr.kind === 'esrgan' ? ' (alta calidad)' : ''}`, wDen + (1 - wDen) * (doneTiles / totalTiles) * 0.92, `parte ${doneTiles} de ${totalTiles}`);
       await yieldUI();
     }
     return blk;
