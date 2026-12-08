@@ -9,6 +9,8 @@ import type { ModelRunner } from '../ml/models';
 import { gaussian } from './filters';
 
 export const FACE_SIZE = 512;
+const LUMA_SIGMA = Number((globalThis as { process?: { env?: Record<string, string> } }).process?.env?.FACE_LS ?? 6);
+const CHROMA_SIGMA = Number((globalThis as { process?: { env?: Record<string, string> } }).process?.env?.FACE_CS ?? 2);
 /** Plantilla de 5 puntos para caras de 512×512 (la misma que usan GFPGAN/CodeFormer vía facexlib). */
 const TEMPLATE = [192.98138, 239.94708, 318.90277, 240.1936, 256.63416, 314.01935, 201.26117, 371.41043, 313.08905, 371.15118];
 
@@ -97,7 +99,7 @@ export function alignedCrop(img: Img, toTpl: Sim): Float32Array {
  * Combina: luminancia (detalle) del modelo + color del original.
  * El modelo tiende a inventar color (labios pintados, piel "de estudio") y a neutralizar la luz de la escena;
  * el color sale del recorte original suavizado (el color no necesita detalle fino), la nitidez sale del modelo.
- * Además se ajusta la media/desvío de la luminancia del modelo a la del original (misma exposición).
+ * La luminancia de baja frecuencia (sombreado, brillo de cada zona) también sale del original.
  */
 function keepOriginalColor(res: Float32Array, ref: Float32Array) {
   const S = FACE_SIZE, N = S * S;
@@ -106,20 +108,15 @@ function keepOriginalColor(res: Float32Array, ref: Float32Array) {
     Yr[i] = 0.299 * res[i] + 0.587 * res[N + i] + 0.114 * res[2 * N + i];
     Yo[i] = 0.299 * ref[i] + 0.587 * ref[N + i] + 0.114 * ref[2 * N + i];
   }
-  let m1 = 0, m2 = 0, s1 = 0, s2 = 0, k = 0;
-  for (let y = 170; y < 420; y += 2)
-    for (let x = 160; x < 352; x += 2) {
-      const i = y * S + x;
-      m1 += Yr[i]; m2 += Yo[i]; s1 += Yr[i] * Yr[i]; s2 += Yo[i] * Yo[i]; k++;
-    }
-  m1 /= k; m2 /= k;
-  const d1 = Math.sqrt(Math.max(1e-6, s1 / k - m1 * m1)), d2 = Math.sqrt(Math.max(1e-6, s2 / k - m2 * m2));
-  const g = Math.min(1.25, Math.max(0.8, d2 / d1));
-  for (let i = 0; i < N; i++) Yr[i] = m2 + (Yr[i] - m1) * g;
+  // luminancia: detalle fino del modelo + sombreado/brillo del original (así no oscurece un iris claro ni
+  // cambia la luz de la cara); σ en px de la plantilla de 512
+  const bR = gaussian(Yr, S, S, LUMA_SIGMA), bO = gaussian(Yo, S, S, LUMA_SIGMA);
+  for (let i = 0; i < N; i++) Yr[i] = Yr[i] - bR[i] + bO[i];
+  // color: del original, apenas suavizado (conserva el color de ojos y labios tal como eran)
   for (let c = 0; c < 3; c++) {
     const chroma = new Float32Array(N);
     for (let i = 0; i < N; i++) chroma[i] = ref[c * N + i] - Yo[i];
-    const cb = gaussian(chroma, S, S, 5);
+    const cb = gaussian(chroma, S, S, CHROMA_SIGMA);
     for (let i = 0; i < N; i++) res[c * N + i] = Math.min(1, Math.max(0, Yr[i] + cb[i]));
   }
 }
