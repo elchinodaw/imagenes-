@@ -52,7 +52,9 @@ function opts(): EnhanceOptions {
   const s = $<HTMLSelectElement>('scale').value;
   return {
     preset: (qa<HTMLInputElement>('input[name="preset"]').find((r) => r.checked)?.value ?? 'equilibrado') as EnhanceOptions['preset'],
-    scale: s === 'auto' ? 'auto' : (Number(s) as 1 | 2 | 4),
+    scale: s === 'auto' || s === 'uhd' ? s : (Number(s) as 1 | 2 | 4),
+    faceRestore: $<HTMLInputElement>('faceRestore').checked,
+    faceFidelity: Number($<HTMLInputElement>('faceFid').value) / 100,
     fine: fine(),
     classicOnly: $<HTMLInputElement>('classic').checked,
     lite: $<HTMLInputElement>('lite').checked,
@@ -339,7 +341,24 @@ $('zoomFit').addEventListener('click', () => viewer.fit());
 $('zoom100').addEventListener('click', () => viewer.zoomTo(1));
 
 // ---------------------------------------------------------------- ajustes
-for (const r of qa<HTMLInputElement>('input[name="preset"]')) r.addEventListener('change', () => { LS.set('fm-preset', r.value); void refreshPlan(); });
+const FACE_FID: Record<string, number> = { natural: 85, equilibrado: 70, maximo: 50 };
+const setFid = (v: number) => {
+  $<HTMLInputElement>('faceFid').value = String(v);
+  $('v-fid').textContent = `${v} %`;
+};
+for (const r of qa<HTMLInputElement>('input[name="preset"]'))
+  r.addEventListener('change', () => {
+    LS.set('fm-preset', r.value);
+    setFid(FACE_FID[r.value] ?? 70);
+    void refreshPlan();
+  });
+setFid(FACE_FID[qa<HTMLInputElement>('input[name="preset"]').find((r) => r.checked)?.value ?? 'equilibrado'] ?? 70);
+$('faceFid').addEventListener('input', () => setFid(Number($<HTMLInputElement>('faceFid').value)));
+$('faceFid').addEventListener('change', () => void refreshPlan());
+$('faceRestore').addEventListener('change', () => {
+  $<HTMLInputElement>('faceFid').disabled = !$<HTMLInputElement>('faceRestore').checked;
+  void refreshPlan();
+});
 $('scale').addEventListener('change', () => void refreshPlan());
 $('classic').addEventListener('change', () => void refreshPlan());
 $('despeckle').addEventListener('change', () => void refreshPlan());

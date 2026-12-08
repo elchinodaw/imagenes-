@@ -4,5 +4,6 @@
   "RealESRGAN_x4plus.pth": {"url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth", "license": "BSD-3-Clause", "repo": "https://github.com/xinntao/Real-ESRGAN"},
   "RealESRGAN_x2plus.pth": {"url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth", "license": "BSD-3-Clause", "repo": "https://github.com/xinntao/Real-ESRGAN"},
   "scunet_color_real_psnr.pth": {"url": "https://github.com/cszn/KAIR/releases/download/v1.0/scunet_color_real_psnr.pth", "license": "Apache-2.0", "repo": "https://github.com/cszn/SCUNet"},
-  "face_detection_yunet_2023mar.onnx": {"url": "https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx", "license": "MIT", "repo": "https://github.com/opencv/opencv_zoo"}
+  "face_detection_yunet_2023mar.onnx": {"url": "https://huggingface.co/opencv/face_detection_yunet/resolve/main/face_detection_yunet_2023mar.onnx", "license": "MIT", "repo": "https://github.com/opencv/opencv_zoo"},
+  "codeformer.pth": {"url": "https://github.com/sczhou/CodeFormer/releases/download/v0.1.0/codeformer.pth", "license": "S-Lab License 1.0 (no comercial)", "repo": "https://github.com/sczhou/CodeFormer", "sha256": "1009e537e0c2a07d4cabce6355f53cb66767cd4b4297ec7a4a64ca4b8a5684b7"}
 }

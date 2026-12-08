@@ -1,0 +1,35 @@
+// Prueba la restauración de caras en Chromium (WebGPU por software o WASM) con una foto dada.
+// Uso: node scripts/eval/face_browser.mjs --base http://localhost:4173 --img foto.jpg [--wasm] [--out dir]
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const arg = (k, d) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : d);
+const BASE = arg('--base', 'http://localhost:4173'), IMG = arg('--img'), OUT = arg('--out', 'test/out/face_browser');
+const wasm = process.argv.includes('--wasm');
+mkdirSync(OUT, { recursive: true });
+const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader'] });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+await ctx.addInitScript((w) => { localStorage.setItem('fm-init', '1'); if (w) localStorage.setItem('fm-wasm', '1'); }, wasm);
+const page = await ctx.newPage();
+const errors = [];
+page.on('console', (m) => { if (m.type() === 'error' || /warn/.test(m.type())) errors.push(m.text().slice(0, 300)); });
+page.on('pageerror', (e) => errors.push('pageerror ' + e.message));
+await page.goto(BASE + '/');
+await page.evaluate(() => window.__app.ready);
+await page.evaluate(() => window.__app.setAutoConfirm(true));
+await page.setInputFiles('#file', IMG);
+await page.waitForSelector('#secPlan:not([hidden])');
+await page.waitForFunction(() => !window.__app.state().busy, null, { timeout: 600000 });
+const plan = await page.textContent('#planSteps');
+const t0 = Date.now();
+await page.click('#go');
+await page.waitForFunction(() => !window.__app.state().busy && window.__app.state().result, null, { timeout: 3600000 }).catch((e) => errors.push('timeout ' + e.message));
+const secs = (Date.now() - t0) / 1000;
+const info = await page.textContent('#resultInfo').catch(() => '');
+const err = await page.textContent('#error').catch(() => '');
+await page.screenshot({ path: `${OUT}/resultado${wasm ? '_wasm' : ''}.png` });
+const r = { backend: wasm ? 'wasm' : 'webgpu', secs, plan, info, err, errors: errors.slice(0, 20) };
+writeFileSync(`${OUT}/summary${wasm ? '_wasm' : ''}.json`, JSON.stringify(r, null, 1));
+console.log(JSON.stringify(r, null, 1));
+await browser.close();

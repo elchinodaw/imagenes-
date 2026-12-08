@@ -7,6 +7,8 @@ export interface ModelFile {
   bytes: number; // bytes a descargar (comprimido)
   rawBytes: number;
   sha256: string;
+  /** Si existe, el .gz está partido en `file`.part0 … part(N-1) (para hosts con límite de tamaño por archivo). */
+  parts?: number;
 }
 export interface ModelInfo {
   scale: number;
@@ -33,7 +35,8 @@ export interface Caps {
 
 export interface ModelRunner {
   backend: Backend;
-  run(id: string, input: Float32Array, dims: number[]): Promise<{ data: Float32Array; dims: number[] }>;
+  /** `extra`: entradas adicionales 1-D (por ejemplo la fidelidad `w` de CodeFormer). */
+  run(id: string, input: Float32Array, dims: number[], extra?: Record<string, Float32Array>): Promise<{ data: Float32Array; dims: number[] }>;
   runAll(id: string, input: Float32Array, dims: number[]): Promise<Record<string, Float32Array>>;
   release(id?: string): Promise<void>;
 }
@@ -110,7 +113,13 @@ export class ModelStore {
   async isCached(f: ModelFile): Promise<boolean> {
     if (typeof caches === 'undefined') return false;
     const c = await caches.open(CACHE);
-    return !!(await c.match(this.url(f)));
+    for (const u of this.urls(f)) if (!(await c.match(u))) return false;
+    return true;
+  }
+
+  private urls(f: ModelFile): string[] {
+    const u = this.url(f);
+    return f.parts ? Array.from({ length: f.parts }, (_, i) => `${u}.part${i}`) : [u];
   }
 
   /** Lista de descargas pendientes (para avisar el peso antes de bajar). */
@@ -132,37 +141,44 @@ export class ModelStore {
   }
 
   async getFile(id: string, f: ModelFile, onProgress?: (loaded: number, total: number) => void): Promise<Uint8Array> {
-    const url = this.url(f);
     const cache = typeof caches !== 'undefined' ? await caches.open(CACHE) : null;
-    let resp = cache ? await cache.match(url) : undefined;
-    let raw: Uint8Array;
-    if (resp) {
-      raw = new Uint8Array(await resp.arrayBuffer());
-    } else {
-      resp = await fetch(url);
-      if (!resp.ok || !resp.body) throw new Error(`Error al descargar ${f.file} (${resp.status})`);
-      // si el servidor envía el .gz con Content-Encoding, el navegador ya entrega los bytes descomprimidos
-      let total = resp.headers.get('content-encoding') ? f.rawBytes : Number(resp.headers.get('content-length')) || f.bytes;
-      const reader = resp.body.getReader();
-      const chunks: Uint8Array[] = [];
-      let loaded = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        loaded += value.length;
-        if (loaded > total) total = Math.max(f.rawBytes, loaded);
-        onProgress?.(loaded, total);
+    const urls = this.urls(f);
+    const pieces: Uint8Array[] = [];
+    let before = 0; // bytes de partes anteriores (para el progreso total)
+    for (const url of urls) {
+      let resp = cache ? await cache.match(url) : undefined;
+      let piece: Uint8Array;
+      if (resp) {
+        piece = new Uint8Array(await resp.arrayBuffer());
+      } else {
+        resp = await fetch(url);
+        if (!resp.ok || !resp.body) throw new Error(`Error al descargar ${f.file} (${resp.status})`);
+        // si el servidor envía el .gz con Content-Encoding, el navegador ya entrega los bytes descomprimidos
+        let total = urls.length > 1 ? f.bytes : resp.headers.get('content-encoding') ? f.rawBytes : Number(resp.headers.get('content-length')) || f.bytes;
+        const reader = resp.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let loaded = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.length;
+          if (before + loaded > total) total = Math.max(f.rawBytes, before + loaded);
+          onProgress?.(before + loaded, total);
+        }
+        piece = concat(chunks, loaded);
+        if (cache) await cache.put(url, new Response(piece.slice().buffer, { headers: { 'content-type': 'application/octet-stream', 'x-bytes': String(piece.length) } }));
       }
-      raw = concat(chunks, loaded);
-      if (cache) await cache.put(url, new Response(raw.slice().buffer, { headers: { 'content-type': 'application/octet-stream', 'x-bytes': String(raw.length) } }));
+      before += piece.length;
+      pieces.push(piece);
     }
+    const raw = pieces.length === 1 ? pieces[0] : concat(pieces, before);
     // Si el servidor ya descomprimió (Content-Encoding), no habrá cabecera gzip.
     const data = raw[0] === 0x1f && raw[1] === 0x8b ? await gunzip(raw) : raw;
     if (typeof crypto !== 'undefined' && crypto.subtle) {
       const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data.slice().buffer))).map((b) => b.toString(16).padStart(2, '0')).join('');
       if (h !== f.sha256) {
-        if (cache) await cache.delete(url);
+        if (cache) for (const u of urls) await cache.delete(u);
         throw new Error(`${id === RUNTIME_ID ? 'El motor de IA' : `El modelo ${id}`} está dañado (sha256 no coincide). Se borró de la caché; volvé a intentar.`);
       }
     }
@@ -226,10 +242,12 @@ export class OrtRunner implements ModelRunner {
     return s;
   }
 
-  async run(id: string, input: Float32Array, dims: number[]): Promise<{ data: Float32Array; dims: number[] }> {
+  async run(id: string, input: Float32Array, dims: number[], extra?: Record<string, Float32Array>): Promise<{ data: Float32Array; dims: number[] }> {
     const s = await this.session(id);
     const t = new this.ort.Tensor('float32', input, dims);
-    const out = await s.run({ [s.inputNames[0]]: t });
+    const feeds: Record<string, import('onnxruntime-web').Tensor> = { [s.inputNames[0]]: t };
+    for (const [k, v] of Object.entries(extra ?? {})) feeds[k] = new this.ort.Tensor('float32', v, [v.length]);
+    const out = await s.run(feeds);
     const o = out[s.outputNames[0]];
     const data = (await o.getData()) as Float32Array;
     const res = { data, dims: [...o.dims] };

@@ -30,7 +30,7 @@ export function yunetDecode(out: Record<string, Float32Array>, scale: number, sc
   const boxes: FaceBox[] = [];
   for (const stride of [8, 16, 32]) {
     const cols = YUNET_SIZE / stride;
-    const cls = out[`cls_${stride}`], obj = out[`obj_${stride}`], bb = out[`bbox_${stride}`];
+    const cls = out[`cls_${stride}`], obj = out[`obj_${stride}`], bb = out[`bbox_${stride}`], kp = out[`kps_${stride}`];
     if (!cls || !obj || !bb) continue;
     for (let i = 0; i < cls.length; i++) {
       const c = Math.min(1, Math.max(0, cls[i])), o = Math.min(1, Math.max(0, obj[i]));
@@ -39,7 +39,8 @@ export function yunetDecode(out: Record<string, Float32Array>, scale: number, sc
       const r = Math.floor(i / cols), col = i % cols;
       const cx = (col + bb[4 * i]) * stride, cy = (r + bb[4 * i + 1]) * stride;
       const w = Math.exp(bb[4 * i + 2]) * stride, h = Math.exp(bb[4 * i + 3]) * stride;
-      boxes.push({ x: (cx - w / 2) / scale, y: (cy - h / 2) / scale, w: w / scale, h: h / scale, score });
+      const lm = kp ? Array.from({ length: 10 }, (_, k) => ((k % 2 ? r : col) + kp[10 * i + k]) * stride / scale) : undefined;
+      boxes.push({ x: (cx - w / 2) / scale, y: (cy - h / 2) / scale, w: w / scale, h: h / scale, score, lm });
     }
   }
   boxes.sort((a, b) => b.score - a.score);

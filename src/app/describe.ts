@@ -10,6 +10,7 @@ export const MODEL_NAMES: Record<string, string> = {
   'scunet-real': 'Limpieza de ruido y compresión (IA)',
   'esrgan-x2plus': 'Ampliación x2 de máxima calidad (IA)',
   'esrgan-x4plus': 'Ampliación x4 de máxima calidad (IA)',
+  codeformer: 'Restaurador de caras (CodeFormer)',
 };
 
 export const mb = (b: number): string => (b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(b < 10 * 1048576 ? 1 : 0).replace('.', ',')} MB`);
@@ -50,7 +51,8 @@ export function describePlan(p: Plan, faces: number, classicOnly: boolean): stri
       steps.push(sc >= 1.5 ? `Ampliación x${String(+sc.toFixed(2)).replace('.', ',')} con IA (${p.sr.kind === 'esrgan' ? 'máxima calidad' : 'rápida'}).` : 'Recuperación de nitidez con IA, sin cambiar el tamaño.');
     }
   }
-  if (faces) steps.push(`${faces === 1 ? 'Se detectó un rostro' : `Se detectaron ${faces} rostros`}: piel y rasgos se tratan con suavidad (sin inventar detalles).`);
+  if (faces && p.faceRestore && !classicOnly) steps.push(`${faces === 1 ? 'Se detectó un rostro' : `Se detectaron ${faces} rostros`}: se redibujan con IA (fidelidad ${Math.round(p.faceRestore.fidelity * 100)} %), conservando el color y la luz de la foto.`);
+  else if (faces) steps.push(`${faces === 1 ? 'Se detectó un rostro' : `Se detectaron ${faces} rostros`}: piel y rasgos se tratan con suavidad (sin inventar detalles).`);
   steps.push('Ajuste final de luz y color, con nitidez controlada.');
   return steps;
 }

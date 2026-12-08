@@ -154,6 +154,30 @@
    },
    "license": "MIT",
    "source": "https://github.com/opencv/opencv_zoo"
+  },
+  "codeformer": {
+   "scale": 1,
+   "dynamic": false,
+   "fixedTile": 512,
+   "multiple": 512,
+   "files": {
+    "fp16": {
+     "file": "codeformer.fp16.onnx.gz",
+     "bytes": 173802139,
+     "rawBytes": 188685727,
+     "sha256": "eccdc488e67f1db8315d80c010a5b7d7f8eb95a216882621b99934e9dcb52106",
+     "parts": 4
+    },
+    "w16": {
+     "file": "codeformer.w16.onnx.gz",
+     "bytes": 173795087,
+     "rawBytes": 188625888,
+     "sha256": "a931796b8ed0f4845a5a5b741e009d947c6f28cdadb2434051b2ee0639a21112",
+     "parts": 4
+    }
+   },
+   "license": "S-Lab License 1.0 (no comercial)",
+   "source": "https://github.com/sczhou/CodeFormer"
   }
  }
 }

@@ -40,7 +40,7 @@ npm run preview      # sirve dist/ en http://localhost:4173
 npm test             # pruebas unitarias (Vitest)
 ```
 
-Los modelos ya convertidos están en `public/models/` (unos 196 MB entre todas las variantes; cada usuario baja solo los que necesita).
+Los modelos ya convertidos están en `public/models/` (unos 545 MB entre todas las variantes; cada usuario baja solo los que necesita). CodeFormer está partido en trozos de 45 MB porque GitHub no acepta archivos de más de 100 MB.
 
 ### Publicar en un servidor
 
@@ -64,7 +64,7 @@ Los archivos `.onnx.gz` y `.wasm.gz` se sirven tal cual y se descomprimen en el 
 
 ```
 cargar (EXIF, orientación) → diagnóstico → motas de polvo → quitar ruido/JPEG (IA)
-  → ampliar por teselas (IA) → caras con cuidado → tono y color clásicos
+  → caras con IA (CodeFormer, opcional) → ampliar por teselas (IA) → pegar caras → tono y color clásicos
   → nitidez con máscara + grano fino → intensidad (mezcla con el original)
 ```
 
@@ -72,7 +72,7 @@ cargar (EXIF, orientación) → diagnóstico → motas de polvo → quitar ruido
 - **Motas de polvo** (`src/core/specks.ts`): detecta manchitas chicas y compactas sobre zonas lisas y las rellena con el entorno. Solo actúa si hay muchas (densidad típica de un escaneo con polvo). No toca estrellas, brillos sobre fondo oscuro, texturas ni caras.
 - **Ruido y JPEG**: SCUNet con WebGPU (y también sin WebGPU en fotos chicas, de hasta 0,6 MP). En el resto de los casos se usa realesr-general (x4 → reducción), con fuerza interpolada entre las variantes con y sin denoise (DNI). La fuerza depende del ruido medido, y la microtextura del original se reinyecta donde no hay ruido.
 - **Ampliación**: realesr-general-x4v3 (rápido) o Real-ESRGAN x4plus/x2plus (preset Máximo con WebGPU). Se procesa por teselas con solapamiento y mezcla suave, y el detalle del modelo se mezcla al 75 % para no inventar.
-- **Caras**: no se usa restauración generativa de caras. En las zonas con caras se mezcla más con el original y la nitidez es más suave.
+- **Caras** (`src/core/facerestore.ts`): con los 5 puntos de YuNet (ojos, nariz, comisuras) cada cara se alinea a 512×512 y se pasa por **CodeFormer**, que redibuja rasgos borrosos. Del resultado se usa solo la luminancia (el detalle): el color sale del original, así no inventa labios pintados ni cambia la luz de la escena. Se pega en la salida solo dentro de un óvalo ajustado a la cara, con borde suave. La **fidelidad** (0–100 %) elige entre más nítido o más parecido a la foto. Se puede desactivar; en modo liviano no se usa.
 - **Clásico**: niveles y curva suave, balance de blancos moderado (respeta dominantes legítimas como el sepia), saturación con protección de tonos de piel, nitidez con máscara de bordes (sin halos) y grano fino opcional.
 - **Intensidad**: la mezcla final se hace en luz lineal. Con 0 % el resultado es idéntico al original.
 
@@ -96,15 +96,15 @@ El modo liviano se activa solo en móviles y se puede cambiar en *Opciones avanz
 | Real-ESRGAN x4plus | Ampliación x4 de alta calidad (Máximo + WebGPU) | 31 MB | BSD-3-Clause | [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) |
 | Real-ESRGAN x2plus | Ampliación x2 de alta calidad (Máximo + WebGPU) | 31 MB | BSD-3-Clause | [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) |
 | SCUNet (color, real, PSNR) | Ruido y artefactos JPEG (WebGPU) | 33 MB | Apache-2.0 | [cszn/SCUNet](https://github.com/cszn/SCUNet) |
-| YuNet 2023mar | Detección de caras (para protegerlas) | 0,2 MB | MIT | [opencv/opencv_zoo](https://github.com/opencv/opencv_zoo) |
+| CodeFormer | Restauración de caras (opcional) | 174 MB, en 4 partes | **S-Lab 1.0: solo uso no comercial** | [sczhou/CodeFormer](https://github.com/sczhou/CodeFormer) |
+| YuNet 2023mar | Detección de caras (para alinearlas y protegerlas) | 0,2 MB | MIT | [opencv/opencv_zoo](https://github.com/opencv/opencv_zoo) |
 | ONNX Runtime Web 1.31 | Motor de inferencia | 7,1 MB (WebGPU) o 3,8 MB (WASM) | MIT | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) |
 
 Cada modelo tiene dos variantes del mismo tamaño: `fp16` (cálculo en fp16 para GPUs con `shader-f16`) y `w16` (pesos en fp16 y cálculo en fp32, para WASM y el resto de las GPUs). La app baja solo la que corresponde.
 
 **Modelos descartados y por qué** (detalle en `docs/etapa1/INVESTIGACION.md`):
 
-- **CodeFormer**: licencia no comercial (S-Lab).
-- **GFPGAN**: incluye componentes con licencia no comercial de NVIDIA. Además, la restauración generativa de caras inventa rasgos.
+- **GFPGAN**: incluye componentes con licencia no comercial de NVIDIA, y da caras más "plásticas" que CodeFormer.
 - **RestoreFormer++**: pesos entrenados con FFHQ, un dataset no comercial.
 - **SwinIR**: el doble de lento que x4plus sin mejor calidad.
 - **HAT** y **Restormer**: demasiado pesados para el navegador.
@@ -137,7 +137,8 @@ Los resultados y la evidencia visual de cada etapa están en `docs/`.
 - **Navegadores**: se probó a fondo solo en Chromium (Chrome/Edge). En Firefox y Safari la app debería usar el camino WASM (o WebGPU en Safari 18+ y Firefox 141+ en Windows), pero no se pudo probar en este entorno.
 - **Velocidad**: sin WebGPU, una foto de 12 MP puede tardar minutos en un equipo modesto. Sin WebGPU, SCUNet solo se usa en fotos chicas y x4plus no se usa.
 - **Los tiempos de GPU se midieron con un emulador por software**, no con una GPU real. En una GPU real debería ser mucho más rápido.
-- **Caras chicas o muy borrosas** no se "reconstruyen": a propósito, no se inventan rasgos.
+- **Caras**: CodeFormer *inventa* rasgos a partir de lo poco que hay. Con caras muy borrosas, de perfil o tapadas el resultado puede no parecerse a la persona; para eso está el control de fidelidad, o se puede desactivar. Caras de menos de 24 px no se tocan.
+- **Uso comercial**: CodeFormer tiene licencia S-Lab 1.0, que solo permite uso **no comercial**. Si la web se usa para ganar dinero, hay que desactivarlo o sacarlo (borrar `codeformer` de `public/models/manifest.json`).
 - **Texturas aleatorias con ruido** (pasto, piedra): la IA mejora poco frente al ajuste clásico.
 - **Escaneos**: se quitan motas de polvo chicas, pero no rayas largas, roturas ni manchas grandes.
 - **HEIC/HEIF**: solo si el navegador los decodifica (Safari). En otros navegadores hay que convertirlos antes.

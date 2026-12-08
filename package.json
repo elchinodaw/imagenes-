@@ -9,7 +9,7 @@
     "test": "vitest run",
     "postinstall": "node scripts/copy-ort.mjs",
     "models:download": "bash scripts/models/download.sh",
-    "models:convert": "python3 -I scripts/models/convert.py",
+    "models:convert": "python3 -I scripts/models/convert.py && python3 -I scripts/models/convert_codeformer.py",
     "eval": "node scripts/eval/run_eval.mjs"
   },
   "author": "",

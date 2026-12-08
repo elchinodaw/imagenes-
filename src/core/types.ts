@@ -24,11 +24,14 @@ export interface FaceBox {
   w: number;
   h: number;
   score: number;
+  /** 5 puntos de YuNet (x,y ×5): ojo derecho, ojo izquierdo, nariz, comisura derecha, comisura izquierda (en px de la entrada). */
+  lm?: number[];
 }
 
 export type Backend = 'webgpu' | 'wasm';
 export type Preset = 'natural' | 'equilibrado' | 'maximo';
-export type ScaleChoice = 'auto' | 1 | 2 | 4;
+/** 'uhd' = ampliar hasta que el lado mayor llegue a ~3840 px (4K), como máximo x4. */
+export type ScaleChoice = 'auto' | 1 | 2 | 4 | 'uhd';
 
 export interface Diagnosis {
   width: number;
@@ -64,6 +67,10 @@ export interface EnhanceOptions {
   classicOnly?: boolean;
   /** Quitar motas de polvo (solo actúa si detecta muchas, típico de escaneos). Por defecto, sí. */
   despeckle?: boolean;
+  /** Restaurar caras con CodeFormer (si hay caras). Por defecto, sí (salvo modo liviano). */
+  faceRestore?: boolean;
+  /** Fidelidad de la restauración de caras 0..1 (alto = más parecido a la foto, bajo = más nítido e inventado). */
+  faceFidelity?: number;
   /** Configuración liviana (móviles): teselas chicas, sin modelos pesados. */
   lite?: boolean;
   maxOutputMP?: number;
@@ -85,6 +92,8 @@ export interface Plan {
   /** Peso de la reinyección de textura original (0..1). */
   texture: number;
   faceProtect: number;
+  /** Restauración de caras con CodeFormer (null = no se usa). */
+  faceRestore: { fidelity: number; amount: number } | null;
   tone: ToneParams;
   sharpen: { amount: number; radius: number };
   grain: number;

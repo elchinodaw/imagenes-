@@ -14,6 +14,12 @@ FotoMejora incluye o descarga en tiempo de ejecución los siguientes componentes
 - Licencia: Apache License 2.0. Copyright Kai Zhang y colaboradores.
 - Cambios: convertido de PyTorch a ONNX (fp16 y pesos fp16 con cálculo fp32) con tamaño de tesela fijo de 256 px.
 
+### CodeFormer
+- Origen: https://github.com/sczhou/CodeFormer
+- Licencia: **S-Lab License 1.0**. Copyright 2022 S-Lab. Permite la redistribución y el uso **solo con fines no comerciales**, conservando este aviso.
+- Cambios: convertido de PyTorch a ONNX (fp16 y pesos fp16 con cálculo fp32), con la fidelidad `w` como entrada; la búsqueda en el codebook se expresa con argmax + gather (equivalente en inferencia). El archivo comprimido se parte en trozos de 45 MB.
+- Texto completo de la licencia: `licenses/CodeFormer-S-Lab-License-1.0.txt` (también se publica junto a la web en `licenses/`).
+
 ### YuNet (face_detection_yunet_2023mar)
 - Origen: https://github.com/opencv/opencv_zoo
 - Licencia: MIT. Copyright (c) 2020 Shiqi Yu.

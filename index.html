@@ -108,7 +108,7 @@
       <div class="presets" role="radiogroup" aria-labelledby="hStyle">
         <label class="preset"><input type="radio" name="preset" value="natural" /><span><b>Natural</b><small>Cambios mínimos, máxima fidelidad</small></span></label>
         <label class="preset"><input type="radio" name="preset" value="equilibrado" checked /><span><b>Equilibrado</b><small>Recomendado para la mayoría</small></span></label>
-        <label class="preset"><input type="radio" name="preset" value="maximo" /><span><b>Máximo</b><small>Más nitidez y color (con WebGPU, modelos de mayor calidad)</small></span></label>
+        <label class="preset"><input type="radio" name="preset" value="maximo" /><span><b>Máximo</b><small>Lo más nítido posible, en 4K (con WebGPU, modelos de mayor calidad)</small></span></label>
       </div>
       <label class="field">Tamaño de salida
         <select id="scale">
@@ -116,8 +116,17 @@
           <option value="1">Mismo tamaño (x1)</option>
           <option value="2">Ampliar x2</option>
           <option value="4">Ampliar x4 (fotos de hasta ~2 MP)</option>
+          <option value="uhd">4K (lado mayor ≈ 3840 px)</option>
         </select>
       </label>
+
+      <div class="faces-opt">
+        <label class="check"><input type="checkbox" id="faceRestore" checked /> Mejorar caras con IA <small class="muted">(CodeFormer · uso no comercial)</small></label>
+        <label class="fidelity">Caras: más nítidas ↔ más fieles a la foto
+          <input type="range" id="faceFid" min="0" max="100" step="5" value="70" aria-describedby="v-fid" /><output id="v-fid">70 %</output>
+        </label>
+        <p class="small muted">Redibuja ojos, boca y piel de caras borrosas. Puede cambiar un poco los rasgos: si una cara no se parece, subí la fidelidad.</p>
+      </div>
 
       <details class="fine">
         <summary>Ajustes finos</summary>
@@ -187,7 +196,7 @@
     </section>
 
     <footer class="foot small muted">
-      <p>Procesamiento 100 % local con modelos abiertos (licencias BSD/Apache/MIT). <a href="./bench.html">Prueba de velocidad (técnica)</a></p>
+      <p>Procesamiento 100 % local con modelos abiertos (licencias BSD/Apache/MIT; el restaurador de caras CodeFormer, <a href="./licenses/CodeFormer-S-Lab-License-1.0.txt">S-Lab, solo uso no comercial</a>). <a href="./bench.html">Prueba de velocidad (técnica)</a></p>
     </footer>
   </aside>
 </main>

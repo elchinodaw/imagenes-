@@ -210,3 +210,8 @@ dialog h2 { font-size: 18px; }
 @media (forced-colors: active) {
   .btn.primary { border: 2px solid ButtonText; }
 }
+.faces-opt { display: grid; gap: 6px; margin-top: 10px; }
+.fidelity { display: grid; grid-template-columns: 1fr 56px; font-size: 13px; column-gap: 8px; }
+.fidelity input { grid-column: 1; }
+.fidelity output { grid-column: 2; grid-row: 2; text-align: right; font-variant-numeric: tabular-nums; }
+.fidelity:has(input:disabled) { opacity: 0.5; }

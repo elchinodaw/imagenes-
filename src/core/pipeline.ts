@@ -3,6 +3,7 @@
 // solo la salida final en RGBA8 y bloques de algunas filas.
 import type { Diagnosis, EnhanceOptions, FaceBox, Img, Plan, ProgressFn, RGBA8 } from './types';
 import { removeSpecks } from './specks';
+import { restoreFaces, pasteFaces, type RestoredFace } from './facerestore';
 import { CancelledError } from './types';
 import { cropReflect, newImg, resampleRegion, resize, hash01 } from './image';
 import { diagnose } from './diagnose';
@@ -201,6 +202,17 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
   timings.denoise = now() - t1;
   check(ctx);
 
+  // ---- 2b. caras (CodeFormer sobre la entrada; se pegan después, a la resolución de salida) ----
+  let restored: RestoredFace[] = [];
+  if (plan.faceRestore && ctx.runner) {
+    const t = now();
+    // sobre la versión limpia si no hubo prescala (mismas coordenadas que la entrada); si no, sobre la entrada
+    const src = D.w === img.w ? D : img;
+    restored = await restoreFaces(src, diag.faces, ctx.runner, plan.faceRestore.fidelity, (k, n) => ctx.progress('Mejorando caras con IA', wDen, `cara ${k} de ${n}`));
+    timings.faces = now() - t;
+    check(ctx);
+  }
+
   // ---- 3. contexto tonal (sobre la versión limpia) ----
   const night = diag.exposure.p50 < 0.22 && diag.exposure.p99 > 0.7;
   const tctx = prepareTone(D, plan.tone, diag.faces, night);
@@ -285,6 +297,7 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
       hpSigma: Math.max(1, 0.9 * Math.min(2.5, W / O.w)),
     });
     if (plan.faceProtect > 0 && diag.faces.length) protectFaces(S, Cup, diag.faces, y0, sx, plan.faceProtect);
+    if (restored.length) pasteFaces(S, y0, restored, sx, plan.faceRestore!.amount);
     applyTone(S, y0, W, H, tctx, sx);
     const residual = (sigma / 255) * (plan.denoise.kind === 'none' ? 0.6 : 0.25) * Math.min(1, D.w / W + 0.3);
     sharpen(S, { amount: plan.sharpen.amount, radius: plan.sharpen.radius, noiseSigma: residual, faces: diag.faces, sx, yOff: y0 });

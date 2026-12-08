@@ -5,8 +5,8 @@ const PRESET = { natural: 0.7, equilibrado: 1, maximo: 1.25 } as const;
 
 /** Costo aproximado (s por MP de salida del modelo) para el tiempo estimado inicial; se refina en vivo. */
 export const COST: Record<Backend, Record<string, number>> = {
-  webgpu: { compact: 0.06, esrgan: 0.6, scunet: 1.2, classic: 0.05 },
-  wasm: { compact: 0.7, esrgan: 9, scunet: 30, classic: 0.15 },
+  webgpu: { compact: 0.06, esrgan: 0.6, scunet: 1.2, classic: 0.05, face: 1.5 },
+  wasm: { compact: 0.7, esrgan: 9, scunet: 30, classic: 0.15, face: 25 },
 };
 
 export interface PlanCaps {
@@ -21,9 +21,13 @@ export function makePlan(diag: Diagnosis, opts: EnhanceOptions, caps: PlanCaps):
   const cap = Math.min(opts.maxOutputMP ?? 36, lite ? 12 : 36);
 
   // ---- escala de salida ----
-  let want: number = opts.scale === 'auto' ? (mp <= 0.8 ? 4 : mp <= 4 ? 2 : 1) : opts.scale;
+  // 4K: el lado mayor llega a ~3840 px (en Máximo es la opción automática para fotos de hasta ~8 MP)
+  const longSide = Math.max(diag.width, diag.height);
+  const uhd = Math.min(4, Math.max(1, 3840 / longSide));
+  const scaleChoice = opts.scale === 'auto' && opts.preset === 'maximo' && !lite ? 'uhd' : opts.scale;
+  let want: number = scaleChoice === 'uhd' ? uhd : scaleChoice === 'auto' ? (mp <= 0.8 ? 4 : mp <= 4 ? 2 : 1) : scaleChoice;
   if (lite && want > 2) want = 2;
-  if (want === 4 && mp > 2.2) {
+  if (want === 4 && mp > 2.2 && scaleChoice !== 'uhd') {
     warnings.push('La ampliación x4 se limita a fotos de hasta ~2 MP; se usa x2.');
     want = 2;
   }
@@ -43,7 +47,8 @@ export function makePlan(diag: Diagnosis, opts: EnhanceOptions, caps: PlanCaps):
 
   // ---- ruido / denoise ----
   const q = diag.jpeg.quality;
-  const jpegEq = q !== null ? Math.max(0, (65 - q) / 5) : Math.max(0, (diag.jpeg.blockiness - 1.15) * 10);
+  // JPEG: por debajo de calidad ~75 (WhatsApp, redes) ya hay bloques y halos visibles que conviene limpiar
+  const jpegEq = q !== null ? Math.max(0, (80 - q) / 4) : Math.max(0, (diag.jpeg.blockiness - 1.15) * 10);
   const sEff = Math.max(diag.noise.sigma, diag.noise.chroma * 0.6, jpegEq) * opts.fine.noise;
   const dn = Math.min(1, Math.max(0, (sEff - 2.5) / 7));
 
@@ -86,7 +91,13 @@ export function makePlan(diag: Diagnosis, opts: EnhanceOptions, caps: PlanCaps):
   const minFace = faceCount ? Math.min(...diag.faces.map((f) => Math.max(f.w, f.h))) : 0;
   const faceProtect = faceCount ? Math.min(0.75, Math.max(0.25, 0.75 - (minFace - 48) / 300)) * (srKind === 'esrgan' ? 1.2 : 1) : 0;
 
+  const restorable = diag.faces.filter((f) => f.lm && Math.max(f.w, f.h) >= 24);
+  const faceRestore = !classic && !lite && opts.faceRestore !== false && restorable.length
+    ? { fidelity: opts.faceFidelity ?? (opts.preset === 'maximo' ? 0.5 : opts.preset === 'natural' ? 0.85 : 0.7), amount: 1 }
+    : null;
+
   const models: string[] = [];
+  if (faceRestore) models.push('codeformer');
   if (denoiseKind === 'scunet') models.push('scunet-real');
   if (srModel) models.push(srModel);
   if (faceCount && srKind === 'esrgan') models.push(compactId);
@@ -100,9 +111,10 @@ export function makePlan(diag: Diagnosis, opts: EnhanceOptions, caps: PlanCaps):
     preScale,
     denoise: { kind: denoiseKind, strength: denoiseStrength(dn) * Math.min(1.2, opts.fine.noise) },
     sr: { kind: srKind, model: srModel, modelScale, tile, margin: srKind === 'esrgan' ? 12 : 16 },
-    srMix: srMixFor(outScale, sharpScore, dn, diag),
+    srMix: srMixFor(outScale, sharpScore, dn, diag, opts.preset),
     texture: Math.min(1, (0.5 + 0.4 * (1 - dn)) * Math.min(1.5, opts.fine.detail)) * (classic ? 0.6 : 1),
-    faceProtect: Math.min(0.9, faceProtect),
+    faceProtect: Math.min(0.9, faceProtect) * (faceRestore ? 0.5 : 1),
+    faceRestore,
     tone,
     sharpen: {
       amount: Math.min(1.4, (0.25 + 0.55 * (1 - sharpScore) + (outScale > 1.5 ? 0.15 : 0)) * P * opts.fine.detail),
@@ -126,10 +138,10 @@ export function denoiseStrength(dn: number): number {
  * A x1, en fotos ya nítidas y limpias el modelo tiende a reemplazar texturas naturales por otras "pintadas":
  * se usa poco. En fotos blandas, con ruido o JPEG, se usa mucho.
  */
-export function srMixFor(outScale: number, sharp: number, dn: number, diag: Diagnosis): number {
+export function srMixFor(outScale: number, sharp: number, dn: number, diag: Diagnosis, preset?: string): number {
   const env = (globalThis as { process?: { env?: Record<string, string> } }).process?.env?.SRMIX;
   if (env) return Number(env);
-  if (outScale >= 1.5) return 0.75; // barrido Etapa 2: +1 dB PSNR (menos detalle inventado) con LPIPS casi igual a 1.0
+  if (outScale >= 1.5) return preset === 'maximo' ? 1 : 0.75; // barrido Etapa 2: +1 dB PSNR (menos detalle inventado) con LPIPS casi igual a 1.0
   // Con ruido moderado sobre texturas el detalle del modelo es menos fiel que el original limpiado: pesa la mitad.
   const need = Math.max(1 - sharp, 0.5 * dn, diag.jpeg.quality !== null && diag.jpeg.quality < 60 ? 1 : 0);
   return Math.min(1, 0.2 + 1.1 * need);
@@ -146,5 +158,6 @@ export function estimateSeconds(plan: Plan, diag: Diagnosis): number {
     t += dMP * plan.sr.modelScale ** 2 * ovh * (plan.sr.kind === 'esrgan' ? c.esrgan : c.compact);
   }
   t += ((plan.outW * plan.outH) / 1e6) * c.classic * 6;
+  if (plan.faceRestore) t += diag.faces.filter((f) => f.lm && Math.max(f.w, f.h) >= 24).length * c.face;
   return t;
 }

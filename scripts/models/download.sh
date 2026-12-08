@@ -14,3 +14,8 @@ for name, info in src.items():
     subprocess.check_call(['curl', '-fsSL', '--retry', '4', '-o', dst + '.part', info['url']])
     os.replace(dst + '.part', dst)
 PY
+# Código fuente de CodeFormer (solo se usan las definiciones de arquitectura para convertir a ONNX)
+if [ ! -d .cache/src/CodeFormer ]; then
+  mkdir -p .cache/src
+  (cd / && git clone --depth 1 https://github.com/sczhou/CodeFormer "$OLDPWD/.cache/src/CodeFormer")
+fi
