@@ -134,6 +134,7 @@ async function openPhoto(name: string, bytes: ArrayBuffer) {
   try {
     const l = await engine.load(bytes, opts().lite!);
     photo = { name, bytes, w: l.w, h: l.h, faces: 0, hasExif: l.hasExif };
+    facesKnown = false;
     document.body.classList.add('has-photo');
     $('viewerWrap').hidden = false;
     $('secFile').hidden = $('secDiag').hidden = $('secRun').hidden = $('secPlan').hidden = false;
@@ -163,7 +164,8 @@ function showDiag(d: import('../core/types').Diagnosis) {
   ul.replaceChildren(...d.labels.map((l) => Object.assign(document.createElement('li'), { className: l.level, textContent: l.text })));
   if (photo) photo.faces = d.faces.length;
 }
-engine.onDiag = (d) => { showDiag(d); void refreshPlan(); };
+let facesKnown = false;
+engine.onDiag = (d) => { facesKnown = true; showDiag(d); void refreshPlan(); };
 
 function setWarnings(ws: string[]) {
   $('warnings').replaceChildren(...ws.map((w) => Object.assign(document.createElement('li'), { textContent: w })));
@@ -216,6 +218,17 @@ async function run() {
   const key = optsKey();
   setBusy(true, 'Preparando…');
   try {
+    // primera vez: detectar caras antes de procesar; si hace falta el restaurador de caras, avisar su peso
+    if (!facesKnown && !opts().classicOnly) {
+      await engine.faces();
+      facesKnown = true;
+      await refreshPlan();
+      if (planInfo.pending.length) {
+        setBusy(false);
+        if (!(await confirmDownloads(planInfo.pending))) return;
+        setBusy(true, 'Preparando…');
+      }
+    }
     const t0 = performance.now();
     const r = await engine.process(opts());
     result = r;

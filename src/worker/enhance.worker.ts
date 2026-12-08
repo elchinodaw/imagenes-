@@ -25,6 +25,16 @@ let current: { img: Img; jpegQuality: number | null; diag: Diagnosis; facesDone:
 
 const post = (m: unknown, transfer: Transferable[] = []) => self.postMessage(m, transfer);
 
+/** Detecta rostros (baja el motor y el detector si hace falta) y avisa el diagnóstico actualizado. */
+async function facesNow(): Promise<void> {
+  const r = await ensureRunner();
+  post({ type: 'progress', stage: 'Detectando rostros', fraction: 0 });
+  const faces = await detectFaces(current!.img, r);
+  current!.diag = diagnose(current!.img, { jpegQuality: current!.jpegQuality, faces });
+  current!.facesDone = true;
+  post({ type: 'diag', diag: current!.diag });
+}
+
 async function ensureRunner(): Promise<OrtRunner> {
   if (!runner) {
     const r = new OrtRunner(caps!, store!, (id, loaded, total) => post({ type: 'download', id, loaded, total }));
@@ -132,10 +142,18 @@ self.onmessage = async (ev: MessageEvent) => {
         break;
       }
       case 'plan': {
+        // si el motor y el detector ya están guardados, detectar caras ahora (es rápido): el plan y el aviso de
+        // descarga ya saben si hace falta el restaurador de caras
+        if (!current!.facesDone && !msg.opts.classicOnly && (runner || !(await store!.pending([RUNTIME_ID, 'yunet'], caps!)).length)) await facesNow();
         const plan = planFor(msg.opts);
         const ids = msg.opts.classicOnly ? [] : [...(runner ? [] : [RUNTIME_ID]), ...(current!.facesDone ? [] : ['yunet']), ...plan.models];
         const pending = ids.length ? await store!.pending(ids, caps!) : [];
         post({ type: 'plan', plan, pending, estimate: estimateSeconds(plan, current!.diag) });
+        break;
+      }
+      case 'faces': {
+        if (!current!.facesDone) await facesNow();
+        post({ type: 'facesDone' });
         break;
       }
       case 'process': {

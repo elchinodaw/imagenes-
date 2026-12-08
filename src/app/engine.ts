@@ -75,6 +75,10 @@ export class Engine {
   async plan(opts: EnhanceOptions): Promise<PlanInfo> {
     return (await this.request({ type: 'plan', opts }, 'plan')) as unknown as PlanInfo;
   }
+  /** Detecta rostros ya (sin procesar), para que el plan sepa si hace falta el restaurador de caras. */
+  async faces(): Promise<void> {
+    await this.request({ type: 'faces' }, 'facesDone');
+  }
   async process(opts: EnhanceOptions): Promise<Result> {
     const m = await this.request({ type: 'process', opts }, 'result');
     return { ...(m as any), rgba: new Uint8ClampedArray(m.rgba), orig: new Uint8ClampedArray(m.orig) };
