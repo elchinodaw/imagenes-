@@ -81,6 +81,7 @@ await page.waitForTimeout(400);
 await page.screenshot({ path: `${OUT}/05_resultado_cortina.png` });
 const rplan = await page.evaluate(() => window.__app.state().result.plan);
 check('Restauración de caras aplicada (CodeFormer)', !!rplan.faceRestore && rplan.models.includes('codeformer'), JSON.stringify(rplan.faceRestore));
+check("Vista acercada a la cara al terminar", await page.evaluate(() => !document.getElementById("zoomFace").hidden && /cara/.test(document.getElementById("resultInfo").textContent)), await page.evaluate(() => document.getElementById("resultInfo").textContent));
 check('Runtime ORT bajado comprimido (.wasm.gz) y no el .wasm crudo', reqs.some((u) => u.endsWith('.wasm.gz')) && !reqs.some((u) => /\.wasm(\?|$)/.test(u)), reqs.filter((u) => /wasm/.test(u)).map((u) => u.split('/').pop()).join(', '));
 const cache = await page.textContent('#cacheInfo');
 check('Modelos en caché informados', /MB/.test(cache), cache);

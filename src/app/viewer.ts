@@ -268,6 +268,16 @@ export class Viewer {
     this.request();
   }
 
+  /** Centra la vista en (cx, cy) de la foto, con zoom para que un recuadro de lado `size` ocupe ~70 % del panel. */
+  focus(cx: number, cy: number, size: number): void {
+    if (!this.w) return;
+    const z = Math.min(this.paneW(), this.canvas.height) * 0.7 / Math.max(1, size);
+    this.st = { zoom: Math.max(this.fitZoom(), Math.min(4, z)), cx, cy };
+    this.fitted = false;
+    this.clampCenter();
+    this.request();
+  }
+
   zoomBy(f: number, px?: number, py?: number): void {
     this.zoomTo(this.st.zoom * f, px, py);
   }

@@ -244,7 +244,12 @@ async function run() {
     $('intReset').textContent = `${sug} %`;
     setIntensity(sug);
     $('secResult').hidden = $('secExport').hidden = false;
-    $('resultInfo').textContent = `${r.w}×${r.h} (${mp(r.w, r.h)}) · ${r.backend === 'webgpu' ? 'GPU' : 'procesador'} · ${secs((performance.now() - t0) / 1000)}${r.specks ? ` · se quitaron ${r.specks} motas de polvo` : ''}`;
+    const nf = r.plan.faceRestore ? r.diag.faces.filter((f) => f.lm && Math.max(f.w, f.h) >= 24).length : 0;
+    $('resultInfo').textContent = `${r.w}×${r.h} (${mp(r.w, r.h)}) · ${r.backend === 'webgpu' ? 'GPU' : 'procesador'} · ${secs((performance.now() - t0) / 1000)}${nf ? ` · ${nf === 1 ? '1 cara mejorada' : `${nf} caras mejoradas`}` : ''}${r.specks ? ` · se quitaron ${r.specks} motas de polvo` : ''}`;
+    faceIdx = 0;
+    $('zoomFace').hidden = !r.diag.faces.length;
+    // con la foto entera a 12 % no se ve ningún cambio: acercar a la cara más grande
+    if (r.diag.faces.length) showFace();
     $('stage').textContent = `Listo en ${secs((performance.now() - t0) / 1000)}.`;
     $('saveInfo').textContent = '';
     void refreshCache();
@@ -257,6 +262,18 @@ async function run() {
   } finally {
     setBusy(false);
   }
+}
+
+let faceIdx = 0;
+/** Acerca la vista a la siguiente cara (de mayor a menor) para comparar antes/después. */
+function showFace() {
+  if (!result) return;
+  const fs = [...result.diag.faces].sort((a, b) => b.w * b.h - a.w * a.h);
+  if (!fs.length) return;
+  const f = fs[faceIdx++ % fs.length];
+  const k = result.w / (photo?.w || result.w);
+  viewer.focus((f.x + f.w / 2) * k, (f.y + f.h / 2) * k, Math.max(f.w, f.h) * 1.6 * k);
+  updateLabels();
 }
 
 function setBusy(b: boolean, msg?: string) {
@@ -355,6 +372,7 @@ $('zoomIn').addEventListener('click', () => viewer.zoomBy(1.25));
 $('zoomOut').addEventListener('click', () => viewer.zoomBy(0.8));
 $('zoomFit').addEventListener('click', () => viewer.fit());
 $('zoom100').addEventListener('click', () => viewer.zoomTo(1));
+$('zoomFace').addEventListener('click', showFace);
 
 // ---------------------------------------------------------------- ajustes
 const FACE_FID: Record<string, number> = { natural: 85, equilibrado: 70, maximo: 50 };
