@@ -215,6 +215,7 @@ async function run() {
   await refreshPlan();
   if (!planInfo) return;
   if (!(await confirmDownloads(planInfo.pending))) return;
+  const approved = new Set(planInfo.pending.map((p) => p.id));
   const key = optsKey();
   setBusy(true, 'Preparando…');
   try {
@@ -223,9 +224,11 @@ async function run() {
       await engine.faces();
       facesKnown = true;
       await refreshPlan();
-      if (planInfo.pending.length) {
+      // solo preguntar de nuevo por lo que no se aprobó (normalmente, el restaurador de caras)
+      const extra = planInfo.pending.filter((p) => !approved.has(p.id));
+      if (extra.length) {
         setBusy(false);
-        if (!(await confirmDownloads(planInfo.pending))) return;
+        if (!(await confirmDownloads(extra))) return;
         setBusy(true, 'Preparando…');
       }
     }
