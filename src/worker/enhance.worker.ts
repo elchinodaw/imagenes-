@@ -10,6 +10,7 @@ import { extractExif, sanitizeExif, injectJpeg, injectPng, injectWebp } from '..
 import { encodePng } from '../core/encode';
 import { CancelledError } from '../core/types';
 import type { Diagnosis, EnhanceOptions, Img, Plan } from '../core/types';
+import { cloudUpscale } from '../ml/cloud';
 import { detectCaps, ModelStore, OrtRunner, RUNTIME_ID, type Caps } from '../ml/models';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -21,6 +22,7 @@ let caps: Caps | null = null;
 let store: ModelStore | null = null;
 let runner: OrtRunner | null = null;
 let cancelled = false;
+let abort: AbortController | null = null;
 let current: { img: Img; jpegQuality: number | null; diag: Diagnosis; facesDone: boolean; exif: Uint8Array | null } | null = null;
 
 const post = (m: unknown, transfer: Transferable[] = []) => self.postMessage(m, transfer);
@@ -33,6 +35,39 @@ async function facesNow(): Promise<void> {
   current!.diag = diagnose(current!.img, { jpegQuality: current!.jpegQuality, faces });
   current!.facesDone = true;
   post({ type: 'diag', diag: current!.diag });
+}
+
+/** Modo Ultra: sube la foto (reducida a ~1,2 MP, PNG sin pérdida) a la nube y devuelve la versión x4. */
+async function cloudStep(size: { inW: number; inH: number }, token?: string): Promise<Img> {
+  const img = current!.img;
+  const small = size.inW === img.w && size.inH === img.h ? img : resize(img, size.inW, size.inH, 'lanczos3');
+  const rgba = toRGBA(small);
+  const c = new OffscreenCanvas(small.w, small.h);
+  (c.getContext('2d') as OffscreenCanvasRenderingContext2D).putImageData(new ImageData(rgba.data as Uint8ClampedArray<ArrayBuffer>, small.w, small.h), 0, 0);
+  const png = await c.convertToBlob({ type: 'image/png' });
+  abort = new AbortController();
+  const t0 = performance.now();
+  let stage = 'Subiendo la foto a la IA en la nube';
+  // la nube no informa avance: barra estimada (~45 s) que se frena antes del final
+  const tick = setInterval(() => {
+    const el = (performance.now() - t0) / 1000;
+    post({ type: 'progress', stage, fraction: Math.min(0.85, el / 55), detail: `${Math.round(el)} s`, eta: Math.max(5, 50 - el) });
+  }, 500);
+  try {
+    const blob = await cloudUpscale(png, { token, signal: abort.signal, onStatus: (m) => (stage = m) });
+    const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'default' } as ImageBitmapOptions);
+    const oc = new OffscreenCanvas(bmp.width, bmp.height);
+    const g = oc.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true }) as OffscreenCanvasRenderingContext2D;
+    g.drawImage(bmp, 0, 0);
+    bmp.close();
+    return fromRGBA({ w: oc.width, h: oc.height, data: g.getImageData(0, 0, oc.width, oc.height, { colorSpace: 'srgb' }).data });
+  } catch (e) {
+    if (cancelled || (e as Error).name === 'AbortError') throw new CancelledError();
+    throw e;
+  } finally {
+    clearInterval(tick);
+    abort = null;
+  }
 }
 
 async function ensureRunner(): Promise<OrtRunner> {
@@ -171,6 +206,8 @@ self.onmessage = async (ev: MessageEvent) => {
         const plan = planFor(opts);
         const est = estimateSeconds(plan, current!.diag);
         const tStart = performance.now();
+        let cloud: Img | undefined;
+        if (plan.cloud) cloud = await cloudStep(plan.cloud, msg.cloudToken as string | undefined);
         const res = await enhance(current!.img, current!.diag, plan, {
           runner: r,
           cancelled: () => cancelled,
@@ -180,7 +217,7 @@ self.onmessage = async (ev: MessageEvent) => {
             const eta = fraction > 0.05 ? (el / fraction) * (1 - fraction) : Math.max(0, est - el);
             post({ type: 'progress', stage, fraction, detail, eta });
           },
-        });
+        }, cloud);
         const orig = upscaleOriginal(current!.img, plan.outW, plan.outH);
         post(
           { type: 'result', w: plan.outW, h: plan.outH, rgba: res.rgba.data.buffer, orig: orig.data.buffer, plan, diag: current!.diag, timings: { ...res.timings, wall: performance.now() - t0 }, backend: caps!.backend, specks: res.specks },
@@ -211,6 +248,7 @@ self.onmessage = async (ev: MessageEvent) => {
       }
       case 'cancel':
         cancelled = true;
+        abort?.abort();
         break;
       case 'cacheInfo':
         post({ type: 'cacheInfo', ...(await store!.cacheInfo()) });

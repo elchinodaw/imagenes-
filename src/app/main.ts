@@ -59,8 +59,10 @@ function opts(): EnhanceOptions {
     classicOnly: $<HTMLInputElement>('classic').checked,
     lite: $<HTMLInputElement>('lite').checked,
     despeckle: $<HTMLInputElement>('despeckle').checked,
+    ultra: $<HTMLInputElement>('ultra').checked,
   };
 }
+const hfToken = () => $<HTMLInputElement>('hfToken').value.trim() || undefined;
 const fmt = (): Format => (qa<HTMLInputElement>('input[name="fmt"]').find((r) => r.checked)?.value ?? 'jpeg') as Format;
 const optsKey = () => JSON.stringify(opts());
 
@@ -233,7 +235,7 @@ async function run() {
       }
     }
     const t0 = performance.now();
-    const r = await engine.process(opts());
+    const r = await engine.process(opts(), hfToken());
     result = r;
     resultKey = key;
     viewer.setImages(r.w, r.h, r.orig, r.rgba);
@@ -394,6 +396,16 @@ $('faceRestore').addEventListener('change', () => {
   void refreshPlan();
 });
 $('scale').addEventListener('change', () => void refreshPlan());
+$<HTMLInputElement>('hfToken').value = LS.get('fm-hftoken') ?? '';
+$('hfToken').addEventListener('change', () => LS.set('fm-hftoken', $<HTMLInputElement>('hfToken').value.trim()));
+$('ultra').addEventListener('change', () => {
+  const on = $<HTMLInputElement>('ultra').checked;
+  $('ultraWarn').hidden = !on;
+  // en Ultra el tamaño lo fija la nube (x4)
+  $<HTMLSelectElement>('scale').disabled = on;
+  $('privacyTag').textContent = on ? 'Modo Ultra: la foto se sube a Hugging Face para procesarla.' : 'Tus fotos no se suben a ningún servidor.';
+  void refreshPlan();
+});
 $('classic').addEventListener('change', () => void refreshPlan());
 $('despeckle').addEventListener('change', () => void refreshPlan());
 for (const k of ['noise', 'detail', 'clarity', 'color', 'grain']) {
@@ -556,7 +568,7 @@ async function runBatch() {
         await engine.load(bytes, opts().lite!);
         const pi = await engine.plan(opts());
         if (!(batchAutoConfirm || autoConfirm) && !(await confirmDownloads(pi.pending, true))) { batchCancelled = true; st.textContent = 'Pendiente'; break; }
-        const r = await engine.process(opts());
+        const r = await engine.process(opts(), hfToken());
         const t = fixed === 'auto' ? r.plan.suggestedIntensity : Number(fixed);
         st.textContent = 'Guardando…';
         const ex = await engine.export(r, exportOpts(t));

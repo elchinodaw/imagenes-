@@ -71,6 +71,8 @@ export interface EnhanceOptions {
   faceRestore?: boolean;
   /** Fidelidad de la restauración de caras 0..1 (alto = más parecido a la foto, bajo = más nítido e inventado). */
   faceFidelity?: number;
+  /** Modo Ultra: ampliación generativa x4 en la nube (Hugging Face). La foto sale del equipo. */
+  ultra?: boolean;
   /** Configuración liviana (móviles): teselas chicas, sin modelos pesados. */
   lite?: boolean;
   maxOutputMP?: number;
@@ -86,7 +88,8 @@ export interface Plan {
   /** Escala aplicada a la entrada antes del modelo (1 o 0.5). */
   preScale: number;
   denoise: { kind: 'none' | 'scunet' | 'classic'; strength: number };
-  sr: { kind: 'bicubic' | 'compact' | 'esrgan'; model: string | null; modelScale: number; tile: number; margin: number };
+  /** 'cloud' = modo Ultra: la ampliación generativa x4 la hace la nube (InvSR) y llega hecha al pipeline. */
+  sr: { kind: 'bicubic' | 'compact' | 'esrgan' | 'cloud'; model: string | null; modelScale: number; tile: number; margin: number };
   /** Fracción del detalle aportado por el modelo de SR que se conserva (0..1); a x1 en fotos nítidas es baja. */
   srMix: number;
   /** Peso de la reinyección de textura original (0..1). */
@@ -102,6 +105,8 @@ export interface Plan {
   models: string[];
   warnings: string[];
   despeckle: boolean;
+  /** Modo Ultra: tamaño de la imagen que se sube a la nube (null = no se usa la nube). */
+  cloud: { inW: number; inH: number } | null;
 }
 
 export interface ToneParams {

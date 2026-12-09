@@ -210,6 +210,12 @@ dialog h2 { font-size: 18px; }
 @media (forced-colors: active) {
   .btn.primary { border: 2px solid ButtonText; }
 }
+.ultra-opt { display: grid; gap: 6px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.ultra-opt p { margin: 0; }
+.ultra-warn { color: var(--warn); background: var(--warn-soft); padding: 6px 8px; border-radius: 6px; }
+.ultra-token summary { cursor: pointer; font-size: 13px; }
+.ultra-token label { display: grid; gap: 4px; font-size: 13px; margin-top: 6px; }
+.ultra-token input { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; }
 .faces-opt { display: grid; gap: 6px; margin-top: 10px; }
 .fidelity { display: grid; grid-template-columns: 1fr 56px; font-size: 13px; column-gap: 8px; }
 .fidelity input { grid-column: 1; }

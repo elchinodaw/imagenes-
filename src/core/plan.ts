@@ -1,5 +1,6 @@
 import type { Backend, Diagnosis, EnhanceOptions, Plan } from './types';
 import { makeToneParams, neutralTone } from './tone';
+import { cloudInputSize, CLOUD_SCALE } from '../ml/cloud';
 
 const PRESET = { natural: 0.7, equilibrado: 1, maximo: 1.25 } as const;
 
@@ -103,7 +104,7 @@ export function makePlan(diag: Diagnosis, opts: EnhanceOptions, caps: PlanCaps):
   if (faceCount && srKind === 'esrgan') models.push(compactId);
 
   const tile = srKind === 'esrgan' ? 128 : caps.backend === 'webgpu' ? 256 : 192;
-  return {
+  const plan: Plan = {
     backend: caps.backend,
     outW,
     outH,
@@ -125,6 +126,37 @@ export function makePlan(diag: Diagnosis, opts: EnhanceOptions, caps: PlanCaps):
     models,
     despeckle: opts.despeckle !== false,
     warnings,
+    cloud: null,
+  };
+  return opts.ultra && !classic ? cloudPlan(plan, diag, cap) : plan;
+}
+
+/**
+ * Modo Ultra: la nube (InvSR) limpia y amplía x4 generando detalle; acá solo queda pegar las caras restauradas
+ * localmente (más fieles que las que inventa la nube), el ajuste de tono y anclar los colores al original.
+ * Sin denoise, nitidez, textura ni grano locales: el modelo generativo ya aporta todo eso.
+ */
+function cloudPlan(p: Plan, diag: Diagnosis, cap: number): Plan {
+  const ci = cloudInputSize(diag.width, diag.height);
+  let k = CLOUD_SCALE;
+  if (ci.w * ci.h * k * k > cap * 1e6) k = Math.sqrt((cap * 1e6) / (ci.w * ci.h));
+  const outW = Math.max(1, Math.round(ci.w * k)), outH = Math.max(1, Math.round(ci.h * k));
+  return {
+    ...p,
+    outW,
+    outH,
+    outScale: outW / diag.width,
+    preScale: 1,
+    denoise: { kind: 'none', strength: 0 },
+    sr: { kind: 'cloud', model: null, modelScale: CLOUD_SCALE, tile: 256, margin: 0 },
+    srMix: 1,
+    texture: 0,
+    sharpen: { amount: 0, radius: 1 },
+    grain: 0,
+    suggestedIntensity: 1,
+    models: p.faceRestore ? ['codeformer'] : [],
+    warnings: p.warnings.filter((w) => !/ampliación|modelo|WebGPU|salida se limita/i.test(w)),
+    cloud: { inW: ci.w, inH: ci.h },
   };
 }
 
@@ -153,7 +185,8 @@ export function estimateSeconds(plan: Plan, diag: Diagnosis): number {
   const dMP = diag.megapixels * plan.preScale * plan.preScale;
   let t = 0;
   if (plan.denoise.kind === 'scunet') t += dMP * c.scunet;
-  if (plan.sr.kind !== 'bicubic') {
+  if (plan.cloud) t += 60; // subir + GPU en la nube (~40 s) + bajar; sin contar la cola
+  else if (plan.sr.kind !== 'bicubic') {
     const ovh = (plan.sr.tile / (plan.sr.tile - 2 * plan.sr.margin)) ** 2;
     t += dMP * plan.sr.modelScale ** 2 * ovh * (plan.sr.kind === 'esrgan' ? c.esrgan : c.compact);
   }

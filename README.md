@@ -2,7 +2,7 @@
 
 Mejora fotos **dentro del navegador**, sin subirlas a ningún servidor. Usa modelos de IA para quitar ruido y artefactos JPEG, ampliar la resolución y recuperar nitidez, y después aplica ajustes clásicos de tono y color. El objetivo es un resultado **natural**: sin aspecto plástico, sin halos, sin inventar contenido y sin cambiar la composición.
 
-- Todo corre en tu equipo: WebGPU si está disponible y, si no, WebAssembly con varios hilos.
+- Todo corre en tu equipo: WebGPU si está disponible y, si no, WebAssembly con varios hilos. La única excepción es el **modo Ultra**, opcional y apagado por defecto, que sí sube la foto (ver abajo).
 - Antes de bajar un modelo se muestra su tamaño. Los modelos quedan guardados en el navegador para las próximas veces.
 - La interfaz está en español y es accesible: teclado, lector de pantalla, contraste AA y tema claro u oscuro.
 
@@ -73,6 +73,7 @@ cargar (EXIF, orientación) → diagnóstico → motas de polvo → quitar ruido
 - **Ruido y JPEG**: SCUNet con WebGPU (y también sin WebGPU en fotos chicas, de hasta 0,6 MP). En el resto de los casos se usa realesr-general (x4 → reducción), con fuerza interpolada entre las variantes con y sin denoise (DNI). La fuerza depende del ruido medido, y la microtextura del original se reinyecta donde no hay ruido.
 - **Ampliación**: realesr-general-x4v3 (rápido) o Real-ESRGAN x4plus/x2plus (preset Máximo con WebGPU). Se procesa por teselas con solapamiento y mezcla suave, y el detalle del modelo se mezcla al 75 % para no inventar.
 - **Caras** (`src/core/facerestore.ts`): con los 5 puntos de YuNet (ojos, nariz, comisuras) cada cara se alinea a 512×512 y se pasa por **CodeFormer**, que redibuja rasgos borrosos. Del resultado se usa solo la luminancia (el detalle): el color sale del original, así no inventa labios pintados ni cambia la luz de la escena. Se pega en la salida solo dentro de un óvalo ajustado a la cara, con borde suave. La **fidelidad** (0–100 %) elige entre más nítido o más parecido a la foto. Se puede desactivar; en modo liviano no se usa.
+- **Modo Ultra** (`src/ml/cloud.ts`, opcional): la foto, reducida a ~1,2 MP y en PNG, se manda desde el navegador del visitante a la demo pública de **InvSR** en Hugging Face (`oaoa-invsr.hf.space`, ZeroGPU), que la amplía x4 con un modelo de difusión de un paso que **genera detalle nuevo** (pelo, telas, fondo). No hay servidor propio: se usa la API REST de Gradio (subir → `call/predict` → SSE → bajar el PNG) y cada visitante gasta su propio cupo gratis de GPU, que alcanza para pocas fotos por día; con un token de lectura de Hugging Face (opcional, se guarda solo en ese navegador) el cupo es mayor. Al volver, las caras se reemplazan por las de CodeFormer hechas localmente (InvSR cambia rasgos) y los colores de baja frecuencia se anclan al original. Si se acaba el cupo o la demo está apagada, se muestra un mensaje claro y se puede procesar sin Ultra.
 - **Clásico**: niveles y curva suave, balance de blancos moderado (respeta dominantes legítimas como el sepia), saturación con protección de tonos de piel, nitidez con máscara de bordes (sin halos) y grano fino opcional.
 - **Intensidad**: la mezcla final se hace en luz lineal. Con 0 % el resultado es idéntico al original.
 
@@ -96,6 +97,7 @@ El modo liviano se activa solo en móviles y se puede cambiar en *Opciones avanz
 | Real-ESRGAN x4plus | Ampliación x4 de alta calidad (Máximo + WebGPU) | 31 MB | BSD-3-Clause | [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) |
 | Real-ESRGAN x2plus | Ampliación x2 de alta calidad (Máximo + WebGPU) | 31 MB | BSD-3-Clause | [xinntao/Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) |
 | SCUNet (color, real, PSNR) | Ruido y artefactos JPEG (WebGPU) | 33 MB | Apache-2.0 | [cszn/SCUNet](https://github.com/cszn/SCUNet) |
+| InvSR (en la nube, no se descarga) | Modo Ultra: ampliación generativa x4 | — (corre en Hugging Face) | **S-Lab 1.0: solo uso no comercial** | [zsyOAOA/InvSR](https://github.com/zsyOAOA/InvSR) · demo [OAOA/InvSR](https://huggingface.co/spaces/OAOA/InvSR) |
 | CodeFormer | Restauración de caras (opcional) | 174 MB, en 4 partes | **S-Lab 1.0: solo uso no comercial** | [sczhou/CodeFormer](https://github.com/sczhou/CodeFormer) |
 | YuNet 2023mar | Detección de caras (para alinearlas y protegerlas) | 0,2 MB | MIT | [opencv/opencv_zoo](https://github.com/opencv/opencv_zoo) |
 | ONNX Runtime Web 1.31 | Motor de inferencia | 7,1 MB (WebGPU) o 3,8 MB (WASM) | MIT | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) |
@@ -138,7 +140,8 @@ Los resultados y la evidencia visual de cada etapa están en `docs/`.
 - **Velocidad**: sin WebGPU, una foto de 12 MP puede tardar minutos en un equipo modesto. Sin WebGPU, SCUNet solo se usa en fotos chicas y x4plus no se usa.
 - **Los tiempos de GPU se midieron con un emulador por software**, no con una GPU real. En una GPU real debería ser mucho más rápido.
 - **Caras**: CodeFormer *inventa* rasgos a partir de lo poco que hay. Con caras muy borrosas, de perfil o tapadas el resultado puede no parecerse a la persona; para eso está el control de fidelidad, o se puede desactivar. Caras de menos de 24 px no se tocan.
-- **Uso comercial**: CodeFormer tiene licencia S-Lab 1.0, que solo permite uso **no comercial**. Si la web se usa para ganar dinero, hay que desactivarlo o sacarlo (borrar `codeformer` de `public/models/manifest.json`).
+- **Modo Ultra**: depende de una demo pública de terceros en Hugging Face; puede estar apagada, saturada o cambiar su API sin aviso. El cupo gratis por visitante es chico (en una prueba se agotó tras una foto). La foto sale del equipo: la página lo avisa al activar el modo. Fotos de más de ~1,2 MP se reducen antes de subirlas, así que la salida queda en ~20 MP como máximo. Para no depender de esa demo se puede duplicar el Space en una cuenta propia y cambiar `CLOUD_SPACE` en `src/ml/cloud.ts`.
+- **Uso comercial**: CodeFormer tiene licencia S-Lab 1.0, que solo permite uso **no comercial**. Si la web se usa para ganar dinero, hay que desactivarlo o sacarlo (borrar `codeformer` de `public/models/manifest.json`). Lo mismo vale para InvSR (modo Ultra).
 - **Texturas aleatorias con ruido** (pasto, piedra): la IA mejora poco frente al ajuste clásico.
 - **Escaneos**: se quitan motas de polvo chicas, pero no rayas largas, roturas ni manchas grandes.
 - **HEIC/HEIF**: solo si el navegador los decodifica (Safari). En otros navegadores hay que convertirlos antes.

@@ -20,7 +20,7 @@
     <svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="7" fill="var(--accent)"/><circle cx="16" cy="17" r="7" fill="none" stroke="#fff" stroke-width="3"/><rect x="9" y="6" width="8" height="4" rx="1" fill="#fff"/></svg>
     <div>
       <h1>FotoMejora</h1>
-      <p class="tag">Mejora con IA en tu navegador. <strong>Tus fotos no se suben a ningún servidor.</strong></p>
+      <p class="tag">Mejora con IA en tu navegador. <strong id="privacyTag">Tus fotos no se suben a ningún servidor.</strong></p>
     </div>
   </div>
   <div class="top-actions">
@@ -120,6 +120,17 @@
           <option value="uhd">4K (lado mayor ≈ 3840 px)</option>
         </select>
       </label>
+
+      <div class="ultra-opt">
+        <label class="check"><input type="checkbox" id="ultra" /> <strong>Modo Ultra</strong>: IA generativa en la nube, gratis <small class="muted">(InvSR · uso no comercial)</small></label>
+        <p class="small muted">Genera detalle nuevo y realista (pelo, ropa, fondo) y amplía x4. Las caras se siguen mejorando en tu equipo para que se parezcan.</p>
+        <p class="small ultra-warn" id="ultraWarn" hidden>La foto <strong>se sube</strong> a una demo pública de Hugging Face para procesarla (los demás modos no suben nada). Cupo gratis: pocas fotos por día.</p>
+        <details class="ultra-token">
+          <summary>Más cupo con tu cuenta de Hugging Face (opcional)</summary>
+          <label>Token de lectura <input type="password" id="hfToken" autocomplete="off" spellcheck="false" placeholder="hf_…" /></label>
+          <p class="small muted">Crealo gratis en huggingface.co → Settings → Access Tokens (tipo “Read”). Se guarda solo en este navegador y solo se manda a Hugging Face.</p>
+        </details>
+      </div>
 
       <div class="faces-opt">
         <label class="check"><input type="checkbox" id="faceRestore" checked /> Mejorar caras con IA <small class="muted">(CodeFormer · uso no comercial)</small></label>

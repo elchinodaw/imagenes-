@@ -162,7 +162,8 @@ export interface EnhanceResult {
  * Ejecuta el plan. `img` es la entrada completa (sRGB float).
  * Devuelve la imagen mejorada al 100% de intensidad (la mezcla con el original se hace aparte).
  */
-export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: PipelineCtx): Promise<EnhanceResult> {
+/** `cloud`: en modo Ultra, la imagen ya ampliada por la nube (cualquier tamaño; se lleva a outW×outH). */
+export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: PipelineCtx, cloud?: Img): Promise<EnhanceResult> {
   const T0 = now();
   const timings: Timings = {};
   const W = plan.outW, H = plan.outH;
@@ -218,9 +219,11 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
   const tctx = prepareTone(D, plan.tone, diag.faces, night);
 
   // ---- 4. SR por filas de teselas + post-proceso por franjas ----
-  const ms = plan.sr.kind === 'bicubic' ? 1 : plan.sr.modelScale;
-  const T = plan.sr.kind === 'bicubic' ? 256 : plan.sr.tile;
-  const m = plan.sr.kind === 'bicubic' ? 0 : plan.sr.margin;
+  if (plan.sr.kind === 'cloud' && !cloud) throw new Error('Falta la imagen de la nube (modo Ultra).');
+  const noTiles = plan.sr.kind === 'bicubic' || plan.sr.kind === 'cloud';
+  const ms = noTiles ? 1 : plan.sr.modelScale;
+  const T = noTiles ? 256 : plan.sr.tile;
+  const m = noTiles ? 0 : plan.sr.margin;
   const C = T - 2 * m;
   const tx = W / D.w, ty = H / D.h;
   const nx = Math.ceil(D.w / C), ny = Math.ceil(D.h / C);
@@ -238,6 +241,10 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
     const rows = yb[j + 1] - yb[j];
     const blk = newImg(W, rows);
     if (rows <= 0) return blk;
+    if (cloud && plan.sr.kind === 'cloud') {
+      doneTiles += nx;
+      return resampleRegion(cloud, 0, 0, cloud.w, cloud.h, W, H, 0, yb[j], W, rows, W >= cloud.w ? 'cubic' : 'lanczos3');
+    }
     if (plan.sr.kind === 'bicubic' || !ctx.runner || !plan.sr.model) {
       const r = resampleRegion(D, 0, 0, D.w, D.h, W, H, 0, yb[j], W, rows, tx >= 1 ? 'cubic' : 'lanczos3');
       doneTiles += nx;
@@ -326,7 +333,7 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
       post(j - 1);
       blocks.delete(j - 2);
     }
-    if (plan.sr.kind === 'bicubic') ctx.progress('Ampliando y ajustando', (j + 1) / ny);
+    if (noTiles) ctx.progress(cloud ? 'Pegando caras y ajustando' : 'Ampliando y ajustando', (j + 1) / ny);
     check(ctx);
   }
   post(ny - 1);

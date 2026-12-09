@@ -46,13 +46,14 @@ export function describePlan(p: Plan, faces: number, classicOnly: boolean): stri
   else {
     if (p.denoise.kind === 'scunet') steps.push('Limpieza de ruido y compresión con IA, cuidando las texturas.');
     else if (p.denoise.kind === 'classic') steps.push('Limpieza de ruido suave (filtro guiado).');
-    if (p.sr.kind !== 'bicubic') {
+    if (p.cloud) steps.push(`Ampliación x4 con IA generativa en la nube (InvSR, Hugging Face): se sube la foto a ${mp(p.cloud.inW, p.cloud.inH)} y vuelve a ${mp(p.outW, p.outH)} con detalle nuevo.`);
+    else if (p.sr.kind !== 'bicubic') {
       const sc = p.outScale;
       steps.push(sc >= 1.5 ? `Ampliación x${String(+sc.toFixed(2)).replace('.', ',')} con IA (${p.sr.kind === 'esrgan' ? 'máxima calidad' : 'rápida'}).` : 'Recuperación de nitidez con IA, sin cambiar el tamaño.');
     }
   }
   if (faces && p.faceRestore && !classicOnly) steps.push(`${faces === 1 ? 'Se detectó un rostro' : `Se detectaron ${faces} rostros`}: se redibujan con IA (fidelidad ${Math.round(p.faceRestore.fidelity * 100)} %), conservando el color y la luz de la foto.`);
   else if (faces) steps.push(`${faces === 1 ? 'Se detectó un rostro' : `Se detectaron ${faces} rostros`}: piel y rasgos se tratan con suavidad (sin inventar detalles).`);
-  steps.push('Ajuste final de luz y color, con nitidez controlada.');
+  steps.push(p.cloud ? 'Ajuste final de luz y color, manteniendo los colores de la foto original.' : 'Ajuste final de luz y color, con nitidez controlada.');
   return steps;
 }

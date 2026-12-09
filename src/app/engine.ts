@@ -79,8 +79,9 @@ export class Engine {
   async faces(): Promise<void> {
     await this.request({ type: 'faces' }, 'facesDone');
   }
-  async process(opts: EnhanceOptions): Promise<Result> {
-    const m = await this.request({ type: 'process', opts }, 'result');
+  /** `cloudToken`: token de Hugging Face opcional para el modo Ultra (más cupo). */
+  async process(opts: EnhanceOptions, cloudToken?: string): Promise<Result> {
+    const m = await this.request({ type: 'process', opts, cloudToken }, 'result');
     return { ...(m as any), rgba: new Uint8ClampedArray(m.rgba), orig: new Uint8ClampedArray(m.orig) };
   }
   /** Exporta: presta los búferes al worker (sin copiar) y los devuelve junto al archivo. */
