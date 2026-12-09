@@ -227,11 +227,23 @@ self.onmessage = async (ev: MessageEvent) => {
       }
       case 'export': {
         // Recibe los búferes (transferidos, sin copia), mezcla a la intensidad elegida, codifica y los devuelve.
-        const { w, h, intensity, format, quality, keepExif, stripGps } = msg;
+        const { intensity, format, quality, keepExif, stripGps } = msg;
+        let { w, h } = msg as { w: number; h: number };
         const res = new Uint8ClampedArray(msg.rgba as ArrayBuffer);
         const orig = new Uint8ClampedArray(msg.orig as ArrayBuffer);
         post({ type: 'progress', stage: 'Preparando archivo', fraction: 0 });
-        const mixed = intensity >= 0.999 ? res : blendLinear({ w, h, data: orig }, { w, h, data: res }, intensity).data;
+        let mixed = intensity >= 0.999 ? res : blendLinear({ w, h, data: orig }, { w, h, data: res }, intensity).data;
+        const fit = msg.fit as { side: number; mp: number } | undefined;
+        if (fit) {
+          const k = Math.min(1, fit.side / Math.max(w, h), Math.sqrt((fit.mp * 1e6) / (w * h)));
+          if (k < 1) {
+            post({ type: 'progress', stage: 'Ajustando el tamaño', fraction: 0.3 });
+            const nw = Math.max(1, Math.round(w * k)), nh = Math.max(1, Math.round(h * k));
+            mixed = toRGBA(resize(fromRGBA({ w, h, data: mixed }), nw, nh, 'lanczos3')).data;
+            w = nw;
+            h = nh;
+          }
+        }
         let bytes = await encode(mixed, w, h, format, quality);
         let exifWritten = false;
         if (keepExif && current?.exif) {

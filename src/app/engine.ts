@@ -8,7 +8,8 @@ export interface PlanInfo { plan: Plan; pending: Pending[]; estimate: number }
 export interface Result { w: number; h: number; rgba: Uint8ClampedArray<ArrayBuffer>; orig: Uint8ClampedArray<ArrayBuffer>; plan: Plan; diag: Diagnosis; timings: Record<string, number>; backend: string; specks: number }
 export interface EncodeCaps { jpeg: boolean; webp: boolean; png: boolean }
 export type Format = 'jpeg' | 'png' | 'webp';
-export interface ExportOpts { intensity: number; format: Format; quality: number; keepExif: boolean; stripGps: boolean }
+/** `fit`: achicar si supera ese lado mayor o esos megapíxeles (p. ej., para que WhatsApp no la vuelva a comprimir). */
+export interface ExportOpts { intensity: number; format: Format; quality: number; keepExif: boolean; stripGps: boolean; fit?: { side: number; mp: number } }
 
 type Msg = { type: string; [k: string]: any };
 

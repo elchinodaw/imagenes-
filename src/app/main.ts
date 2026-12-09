@@ -460,18 +460,23 @@ function exportOpts(intensity: number) {
 const EXT: Record<Format, string> = { jpeg: 'jpg', png: 'png', webp: 'webp' };
 const outName = (name: string, f: Format) => `${name.replace(/\.[^.]+$/, '') || 'foto'}-mejorada.${EXT[f]}`;
 
-async function save() {
+/** WhatsApp HD conserva hasta ~4096 px y ~11 MP; más que eso lo vuelve a comprimir (o no deja mandarla como foto). */
+const WHATSAPP_FIT = { side: 4096, mp: 11 };
+
+async function save(whatsapp = false) {
   if (!result || !photo || busy) return;
   hideError();
   setBusy(true, 'Preparando archivo…');
   try {
     const t = Number($<HTMLInputElement>('intensity').value) / 100;
-    const r = await engine.export(result, exportOpts(t));
+    const o = whatsapp ? { ...exportOpts(t), format: 'jpeg' as Format, quality: 0.92, fit: WHATSAPP_FIT } : exportOpts(t);
+    const r = await engine.export(result, o);
     result.rgba = r.rgba;
     result.orig = r.orig;
     viewer.rebind(r.orig, r.rgba);
-    download(r.blob, outName(photo.name, fmt()));
-    $('saveInfo').textContent = `Guardada: ${outName(photo.name, fmt())} · ${mb(r.blob.size)}${r.exifWritten ? ' · con metadatos' : ''}`;
+    const name = whatsapp ? outName(photo.name, 'jpeg').replace(/\.jpg$/, '-whatsapp.jpg') : outName(photo.name, fmt());
+    download(r.blob, name);
+    $('saveInfo').textContent = `Guardada: ${name} · ${mb(r.blob.size)}${r.exifWritten ? ' · con metadatos' : ''}`;
     lastExport = r.blob;
   } catch (e) {
     showError(e);
@@ -481,6 +486,7 @@ async function save() {
 }
 let lastExport: Blob | null = null;
 $('save').addEventListener('click', () => void save());
+$('saveWa').addEventListener('click', () => void save(true));
 
 function download(blob: Blob, name: string) {
   const a = document.createElement('a');

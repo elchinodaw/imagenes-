@@ -16,6 +16,10 @@ Mejora fotos **dentro del navegador**, sin subirlas a ningún servidor. Usa mode
 6. Ajustá la **intensidad**, que mezcla con el original. Arranca en un valor sugerido según el diagnóstico.
 7. Guardá en **JPEG** (calidad 95 a 100), **PNG** o **WebP**. Podés conservar los datos EXIF; la ubicación GPS se quita por defecto.
 
+### Mandar por WhatsApp
+
+WhatsApp achica las fotos que se mandan como *foto* (unos 1600 px; con la opción **HD**, hasta ~4096 px y ~11 MP) y las vuelve a comprimir. Una foto de 20 MP no entra en eso: hay que mandarla como documento, y si después se la copia y pega como foto, WhatsApp la reduce de nuevo. El botón **Descargar para WhatsApp** guarda un JPEG de hasta 4096 px y 11 MP (pocos MB): mandado como foto con la opción HD llega casi sin pérdida.
+
 ### Atajos en el comparador
 
 | Tecla | Acción |

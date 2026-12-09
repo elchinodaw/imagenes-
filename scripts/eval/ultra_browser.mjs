@@ -78,6 +78,10 @@ await page.screenshot({ path: `${OUT}/03_resultado.png` });
 if (done === 'ok') {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
   await dl.saveAs(`${OUT}/resultado.jpg`);
+  await page.waitForFunction(() => !window.__app.state().busy);
+  const [wa] = await Promise.all([page.waitForEvent('download'), page.click('#saveWa')]);
+  await wa.saveAs(`${OUT}/${wa.suggestedFilename()}`);
+  console.log('WhatsApp:', wa.suggestedFilename(), (await page.textContent('#saveInfo')).trim());
 }
 writeFileSync(`${OUT}/resumen.json`, JSON.stringify({ done, info, errors, hosts: [...hosts] }, null, 2));
 console.log('errores:', errors.length ? errors : 'ninguno', '| hosts:', [...hosts].join(', '));
