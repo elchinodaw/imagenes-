@@ -73,8 +73,11 @@ async function startEngine() {
   await engine.start($<HTMLInputElement>('forceWasm').checked);
   const c = engine.caps;
   el.classList.toggle('gpu', c.backend === 'webgpu');
-  el.textContent = c.backend === 'webgpu' ? `Aceleración: GPU (WebGPU${c.f16 ? ', fp16' : ''})` : `Aceleración: procesador (${c.threads} hilo${c.threads > 1 ? 's' : ''})${c.reason ? ` · ${c.reason}` : ''}`;
-  el.title = c.backend === 'webgpu' ? `GPU: ${c.adapter}` : 'Sin WebGPU: funciona, pero más lento. Chrome/Edge recientes usan la GPU.';
+  // en palabras simples; el detalle técnico queda en el tooltip
+  el.textContent = c.backend === 'webgpu' ? 'Modo rápido (placa de video)' : 'Modo normal (procesador)';
+  el.title = c.backend === 'webgpu'
+    ? `Aceleración: GPU (WebGPU${c.f16 ? ', fp16' : ''}) · ${c.adapter}`
+    : `Aceleración: procesador (${c.threads} hilo${c.threads > 1 ? 's' : ''})${c.reason ? ` · ${c.reason}` : ''}. Funciona, pero más lento; Chrome o Edge recientes usan la placa de video.`;
   const webp = engine.encode.webp;
   const wr = qa<HTMLInputElement>('input[name="fmt"]').find((r) => r.value === 'webp')!;
   wr.disabled = !webp;
@@ -107,6 +110,7 @@ async function takeFiles(files: File[]) {
 const drop = $('drop');
 const fileInput = $<HTMLInputElement>('file');
 drop.addEventListener('click', () => fileInput.click());
+$('newPhoto').addEventListener('click', () => { if (!busy) fileInput.click(); });
 drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
 fileInput.addEventListener('change', () => { if (fileInput.files?.length) void takeFiles([...fileInput.files]); fileInput.value = ''; });
 for (const t of [document.body]) {
@@ -189,7 +193,7 @@ async function refreshPlan() {
     const extra = p.warnings.slice();
     const cur = qa('#warnings li').map((x) => x.textContent!).filter((t) => !t.startsWith('La ampliación') && !t.startsWith('La salida') && !t.startsWith('Sin WebGPU') && !t.startsWith('La foto es grande para'));
     setWarnings([...new Set([...cur, ...extra])]);
-    $('go').textContent = result ? (optsKey() === resultKey ? 'Volver a procesar' : 'Aplicar cambios') : 'Mejorar foto';
+    $('go').querySelector('span')!.textContent = result ? (optsKey() === resultKey ? 'Volver a procesar' : 'Aplicar cambios') : 'Mejorar foto';
   } catch (e) {
     showError(e);
   }
@@ -284,6 +288,7 @@ function setBusy(b: boolean, msg?: string) {
   $<HTMLButtonElement>('save').disabled = b;
   $<HTMLButtonElement>('batchGo').disabled = b;
   $('prog').hidden = !b;
+  document.body.classList.toggle('busy-run', b);
   $('cancel').hidden = !b;
   if (b) {
     setProgress(0);
@@ -403,6 +408,7 @@ $('ultra').addEventListener('change', () => {
   $('ultraWarn').hidden = !on;
   // en Ultra el tamaño lo fija la nube (x4)
   $<HTMLSelectElement>('scale').disabled = on;
+  document.body.classList.toggle('ultra-on', on);
   $('privacyTag').textContent = on ? 'Modo Ultra: la foto se sube a Hugging Face para procesarla.' : 'Tus fotos no se suben a ningún servidor.';
   void refreshPlan();
 });

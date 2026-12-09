@@ -51,7 +51,7 @@ await page.evaluate(() => window.__app.ready);
 await page.setInputFiles('#file', IMG);
 await page.waitForSelector('#secPlan:not([hidden])');
 await page.waitForFunction(() => !window.__app.state().busy);
-await page.check('#ultra');
+await page.click('label:has(> #ultra)');
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${OUT}/01_ultra_activado.png` });
 console.log('plan:', (await page.textContent('#planSteps')).replace(/\s+/g, ' '));

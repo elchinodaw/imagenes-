@@ -17,62 +17,74 @@
 <a class="skip" href="#panel">Saltar a los controles</a>
 <header class="top">
   <div class="brand">
-    <svg aria-hidden="true" viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="7" fill="var(--accent)"/><circle cx="16" cy="17" r="7" fill="none" stroke="#fff" stroke-width="3"/><rect x="9" y="6" width="8" height="4" rx="1" fill="#fff"/></svg>
+    <svg class="logo" aria-hidden="true" viewBox="0 0 32 32" width="32" height="32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5dfc"/><stop offset="1" stop-color="#2f80ed"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><circle cx="16" cy="17" r="6.5" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="9" y="6.5" width="7" height="3.5" rx="1.2" fill="#fff"/><circle cx="23.5" cy="9" r="1.6" fill="#fff"/></svg>
     <div>
       <h1>FotoMejora</h1>
-      <p class="tag">Mejora con IA en tu navegador. <strong id="privacyTag">Tus fotos no se suben a ningún servidor.</strong></p>
+      <p class="tag"><span id="privacyTag">Tus fotos no se suben a ningún servidor.</span></p>
     </div>
   </div>
   <div class="top-actions">
-    <span id="accel" class="accel" role="status" aria-live="polite">Detectando aceleración…</span>
-    <button id="theme" class="iconbtn" type="button" aria-label="Tema: automático. Cambiar tema"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg> <span id="themeLabel">Auto</span></button>
+    <button id="newPhoto" class="btn ghost hide-nophoto" type="button" aria-label="Elegir otra foto" title="Elegir otra foto"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="m4 18 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span aria-hidden="true">Otra foto</span></button>
+    <span id="accel" class="accel" role="status" aria-live="polite">Preparando…</span>
+    <button id="theme" class="iconbtn" type="button" aria-label="Tema: automático. Cambiar tema"><svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg><span id="themeLabel" class="sr-only">Auto</span></button>
   </div>
 </header>
 
 <main class="layout">
-  <!-- Vista principal: zona para soltar, comparador o lote -->
   <section class="stage" aria-label="Foto">
-    <div id="drop" class="drop" tabindex="0" role="button" aria-describedby="dropHelp">
-      <div class="drop-inner">
-        <svg aria-hidden="true" viewBox="0 0 48 48" width="56" height="56"><path d="M24 31V11m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-        <p class="drop-title">Soltá tus fotos acá</p>
-        <p id="dropHelp" class="muted">o <span class="link">elegí archivos</span>, o pegalas con <kbd>Ctrl</kbd>+<kbd>V</kbd>. JPEG, PNG, WebP (y HEIC en Safari). Varias fotos = modo lote.</p>
+    <div class="hero hide-photo">
+      <h2 class="hero-title">Mejorá tus fotos con <span class="grad">inteligencia artificial</span></h2>
+      <p class="hero-sub">Más nitidez, menos ruido, caras más claras y hasta 4K. Gratis y en tu navegador.</p>
+      <div id="drop" class="drop" tabindex="0" role="button" aria-describedby="dropHelp">
+        <div class="drop-inner">
+          <span class="drop-icon"><svg aria-hidden="true" viewBox="0 0 48 48" width="44" height="44"><path d="M24 31V11m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+          <p class="drop-title">Elegí una foto</p>
+          <p id="dropHelp" class="muted"><span class="only-desk">o arrastrala acá, o pegala con <kbd>Ctrl</kbd>+<kbd>V</kbd>. </span>JPEG, PNG o WebP. Podés elegir varias a la vez.</p>
+          <span class="btn primary pill"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="m4 18 5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Elegir foto</span>
+        </div>
+        <input id="file" type="file" accept="image/*" multiple hidden />
       </div>
-      <input id="file" type="file" accept="image/*" multiple hidden />
+      <ul class="features">
+        <li><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>Privado</b>Se procesa en tu equipo</span></li>
+        <li><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Caras nítidas</b>Ojos, boca y piel con IA</span></li>
+        <li><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="9" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v11M3 9h18M12 9C10 4 6 5 8 8M12 9c2-5 6-4 4-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Gratis</b>Sin cuenta ni marcas de agua</span></li>
+      </ul>
     </div>
 
     <div id="viewerWrap" class="viewer-wrap" hidden>
       <div class="vtoolbar" role="toolbar" aria-label="Controles del comparador">
-        <div class="seg" role="radiogroup" aria-label="Modo de comparación">
+        <div class="seg compare" role="radiogroup" aria-label="Modo de comparación">
           <button type="button" role="radio" aria-checked="true" data-mode="split" title="Cortina deslizable">Cortina</button>
           <button type="button" role="radio" aria-checked="false" data-mode="side" title="Lado a lado, con zoom sincronizado">Lado a lado</button>
-          <button type="button" role="radio" aria-checked="false" data-mode="toggle" title="Una sola vista; mantené apretado para ver el original">Alternar</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="toggle" title="Una sola vista; mantené apretado «Original» para comparar">Una</button>
         </div>
-        <button id="holdOrig" type="button" class="btn ghost" aria-describedby="holdHelp">Ver original</button>
-        <span id="holdHelp" class="sr-only">Mantené apretado (o la tecla O) para ver la foto original.</span>
         <div class="zoom" role="group" aria-label="Zoom">
-          <button id="zoomOut" type="button" class="iconbtn" aria-label="Alejar">−</button>
-          <output id="zoomVal" aria-live="polite" aria-label="Zoom actual">100 %</output>
-          <button id="zoomIn" type="button" class="iconbtn" aria-label="Acercar">+</button>
-          <button id="zoomFit" type="button" class="btn ghost">Ajustar</button>
-          <button id="zoomFace" type="button" class="btn ghost" hidden title="Acercar a las caras para comparar">Ver caras</button>
-          <button id="zoom100" type="button" class="btn ghost" title="Un píxel de la foto por píxel de pantalla">100 %</button>
+          <button id="holdOrig" type="button" class="iconbtn" aria-describedby="holdHelp" title="Mantené apretado para ver el original"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Original</span></button>
+          <span id="holdHelp" class="sr-only">Mantené apretado (o la tecla O) para ver la foto original.</span>
+          <button id="zoomFace" type="button" class="iconbtn" hidden title="Acercar a las caras para comparar"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8.5 14.5c1.8 2 5.2 2 7 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lbl">Caras</span></button>
+          <span class="zgroup">
+            <button id="zoomOut" type="button" class="iconbtn sq" aria-label="Alejar">−</button>
+            <output id="zoomVal" aria-live="polite" aria-label="Zoom actual">100 %</output>
+            <button id="zoomIn" type="button" class="iconbtn sq" aria-label="Acercar">+</button>
+          </span>
+          <button id="zoomFit" type="button" class="iconbtn" title="Ver la foto entera" aria-label="Ajustar a la pantalla"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button id="zoom100" type="button" class="iconbtn" title="Un píxel de la foto por píxel de pantalla">1:1</button>
         </div>
       </div>
       <div class="canvas-box">
         <canvas id="view" tabindex="0" role="img" aria-roledescription="comparador" aria-label="Comparación de la foto"></canvas>
         <div id="divider" class="divider" aria-hidden="true"></div>
         <div id="labels" class="vlabels" aria-hidden="true"><span class="l">Original</span><span class="r">Mejorada</span></div>
-        <div id="previewNote" class="vnote" hidden>Vista previa de la original · tocá «Mejorar foto»</div>
+        <div id="previewNote" class="vnote" hidden>Vista previa · tocá «Mejorar foto»</div>
       </div>
-      <p class="hint muted">Arrastrá para mover · rueda o pellizco para zoom · doble clic: 100 % ↔ ajustar · teclas: flechas, + −, 0, 1, [ ] cortina, O original</p>
+      <p class="hint muted">Arrastrá para mover · rueda o pellizco para zoom · doble clic: 1:1 ↔ entera · teclas: flechas, + −, 0, 1, [ ] cortina, O original</p>
     </div>
 
     <div id="batch" class="batch" hidden>
       <div class="batch-head">
         <h2>Lote de <span id="batchCount">0</span> fotos</h2>
         <div class="row">
-          <label>Intensidad
+          <label class="field inline">Intensidad
             <select id="batchIntensity">
               <option value="auto" selected>Sugerida para cada foto</option>
               <option value="0.5">50 %</option>
@@ -81,120 +93,132 @@
             </select>
           </label>
           <button id="batchGo" type="button" class="btn primary">Procesar todas</button>
-          <button id="batchZip" type="button" class="btn" disabled>Descargar todas (.zip)</button>
+          <button id="batchZip" type="button" class="btn" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Descargar todas (.zip)</button>
           <button id="batchClose" type="button" class="btn ghost">Cerrar lote</button>
         </div>
-        <p class="muted small">Se usan el estilo, los ajustes y el formato de exportación del panel. Las fotos se procesan de a una, en tu equipo.</p>
+        <p class="muted small">Se usan el estilo, los ajustes y el formato del panel. Las fotos se procesan de a una, en tu equipo.</p>
       </div>
       <ol id="batchList" class="batch-list"></ol>
     </div>
   </section>
 
-  <!-- Panel de control -->
   <aside id="panel" class="panel" aria-label="Controles">
-    <section id="secFile" class="card" hidden>
-      <h2 class="h">Foto</h2>
-      <p id="fileInfo" class="small"></p>
-      <ul id="warnings" class="warnings" aria-live="polite"></ul>
-    </section>
-
-    <section id="secDiag" class="card" hidden aria-labelledby="hDiag">
-      <h2 class="h" id="hDiag">Diagnóstico</h2>
-      <p id="diagText"></p>
-      <ul id="chips" class="chips" aria-label="Detalles del diagnóstico"></ul>
-    </section>
-
-    <section class="card" aria-labelledby="hStyle">
-      <h2 class="h" id="hStyle">Estilo</h2>
-      <div class="presets" role="radiogroup" aria-labelledby="hStyle">
-        <label class="preset"><input type="radio" name="preset" value="natural" /><span><b>Natural</b><small>Cambios mínimos, máxima fidelidad</small></span></label>
-        <label class="preset"><input type="radio" name="preset" value="equilibrado" checked /><span><b>Equilibrado</b><small>Recomendado para la mayoría</small></span></label>
-        <label class="preset"><input type="radio" name="preset" value="maximo" /><span><b>Máximo</b><small>Lo más nítido posible, en 4K (con WebGPU, modelos de mayor calidad)</small></span></label>
-      </div>
-      <label class="field">Tamaño de salida
-        <select id="scale">
-          <option value="auto" selected>Automático (según la foto)</option>
-          <option value="1">Mismo tamaño (x1)</option>
-          <option value="2">Ampliar x2</option>
-          <option value="4">Ampliar x4 (fotos de hasta ~2 MP)</option>
-          <option value="uhd">4K (lado mayor ≈ 3840 px)</option>
-        </select>
-      </label>
-
-      <div class="ultra-opt">
-        <label class="check"><input type="checkbox" id="ultra" /> <strong>Modo Ultra</strong>: IA generativa en la nube, gratis <small class="muted">(InvSR · uso no comercial)</small></label>
-        <p class="small muted">Genera detalle nuevo y realista (pelo, ropa, fondo) y amplía x4. Las caras se siguen mejorando en tu equipo para que se parezcan.</p>
-        <p class="small ultra-warn" id="ultraWarn" hidden>La foto <strong>se sube</strong> a una demo pública de Hugging Face para procesarla (los demás modos no suben nada). Cupo gratis: pocas fotos por día.</p>
-        <details class="ultra-token">
-          <summary>Más cupo con tu cuenta de Hugging Face (opcional)</summary>
-          <label>Token de lectura <input type="password" id="hfToken" autocomplete="off" spellcheck="false" placeholder="hf_…" /></label>
-          <p class="small muted">Crealo gratis en huggingface.co → Settings → Access Tokens (tipo “Read”). Se guarda solo en este navegador y solo se manda a Hugging Face.</p>
-        </details>
-      </div>
-
-      <div class="faces-opt">
-        <label class="check"><input type="checkbox" id="faceRestore" checked /> Mejorar caras con IA <small class="muted">(CodeFormer · uso no comercial)</small></label>
-        <label class="fidelity">Caras: más nítidas ↔ más fieles a la foto
-          <input type="range" id="faceFid" min="0" max="100" step="5" value="70" aria-describedby="v-fid" /><output id="v-fid">70 %</output>
-        </label>
-        <p class="small muted">Redibuja ojos, boca y piel de caras borrosas. Puede cambiar un poco los rasgos: si una cara no se parece, subí la fidelidad.</p>
-      </div>
-
-      <details class="fine">
-        <summary>Ajustes finos</summary>
-        <div class="sliders">
-          <label>Limpieza de ruido <input type="range" id="f-noise" min="0" max="200" step="5" value="100" aria-describedby="v-noise" /><output id="v-noise">100 %</output></label>
-          <label>Detalle y nitidez <input type="range" id="f-detail" min="0" max="200" step="5" value="100" /><output>100 %</output></label>
-          <label>Claridad (contraste local) <input type="range" id="f-clarity" min="0" max="200" step="5" value="100" /><output>100 %</output></label>
-          <label>Color <input type="range" id="f-color" min="0" max="200" step="5" value="100" /><output>100 %</output></label>
-          <label>Grano fino <input type="range" id="f-grain" min="0" max="200" step="5" value="100" /><output>100 %</output></label>
-          <button id="fineReset" type="button" class="btn ghost small">Restablecer</button>
-        </div>
-      </details>
-
-      <details class="fine">
-        <summary>Opciones avanzadas</summary>
-        <div class="opts">
-          <label class="check"><input type="checkbox" id="lite" /> Modo liviano <small class="muted">(móviles: salida hasta 12 MP, menos memoria)</small></label>
-          <label class="check"><input type="checkbox" id="forceWasm" /> Usar solo el procesador (sin GPU)</label>
-          <label class="check"><input type="checkbox" id="despeckle" checked /> Quitar motas de polvo <small class="muted">(solo actúa si detecta polvo, típico de escaneos)</small></label>
-          <label class="check"><input type="checkbox" id="classic" /> Solo ajuste clásico, sin IA <small class="muted">(para comparar)</small></label>
-          <p class="small">Modelos guardados en este navegador: <span id="cacheInfo">—</span> <button id="clearCache" type="button" class="btn ghost small">Borrar</button></p>
-        </div>
-      </details>
-    </section>
-
-    <section id="secPlan" class="card" hidden aria-labelledby="hPlan">
-      <h2 class="h" id="hPlan">Qué se va a hacer</h2>
-      <ol id="planSteps" class="steps small"></ol>
-      <p id="planInfo" class="small muted"></p>
-    </section>
-
-    <section id="secResult" class="card" hidden aria-labelledby="hInt">
-      <h2 class="h" id="hInt">Intensidad</h2>
-      <div class="row">
-        <label for="intensity" class="sr-only">Intensidad de la mejora</label><input type="range" id="intensity" min="0" max="100" value="100" aria-describedby="intHelp" aria-valuetext="100 por ciento" />
-        <output id="ival" for="intensity">100 %</output>
-      </div>
-      <p id="intHelp" class="small muted">Mezcla con el original. Sugerida: <button id="intReset" type="button" class="linkbtn">—</button></p>
+    <section id="secResult" class="card result-card" hidden aria-labelledby="hInt">
+      <h2 class="h" id="hInt"><span class="num ok">✓</span> Resultado</h2>
       <p id="resultInfo" class="small muted"></p>
+      <div class="intensity">
+        <div class="row between"><label for="intensity" class="lab">Intensidad de la mejora</label><output id="ival" for="intensity">100 %</output></div>
+        <input type="range" id="intensity" min="0" max="100" value="100" aria-describedby="intHelp" aria-valuetext="100 por ciento" />
+        <p id="intHelp" class="small muted">Menos = más parecida a la original. Sugerida: <button id="intReset" type="button" class="linkbtn">—</button></p>
+      </div>
     </section>
 
     <section id="secExport" class="card" hidden aria-labelledby="hExp">
       <h2 class="h" id="hExp">Guardar</h2>
-      <div class="seg" role="radiogroup" aria-label="Formato">
-        <label><input type="radio" name="fmt" value="jpeg" checked /> JPEG</label>
-        <label><input type="radio" name="fmt" value="png" /> PNG</label>
-        <label><input type="radio" name="fmt" value="webp" /> WebP</label>
+      <div class="save-row">
+        <button id="save" type="button" class="btn primary"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Descargar</button>
+        <button id="saveWa" type="button" class="btn wa"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2.2-1-1 .9a5 5 0 0 1-2.6-2.6l.9-1-1-2.2z" fill="currentColor"/></svg> Para WhatsApp</button>
       </div>
-      <label id="qualityRow" class="field">Calidad <span class="row"><input type="range" id="quality" min="95" max="100" value="95" /><output id="qval">95</output></span></label>
-      <p id="webpNote" class="small muted" hidden>Este navegador no puede guardar WebP.</p>
-      <label class="check"><input type="checkbox" id="keepExif" checked /> Conservar metadatos (cámara, fecha…)</label>
-      <label class="check sub"><input type="checkbox" id="stripGps" checked /> Quitar la ubicación GPS</label>
-      <button id="save" type="button" class="btn primary">Descargar</button>
-      <button id="saveWa" type="button" class="btn">Descargar para WhatsApp</button>
-      <p class="small muted">JPEG de hasta ~11 MP y pocos MB: mandala como <strong>foto</strong> con la opción <strong>HD</strong> de WhatsApp y llega casi sin pérdida.</p>
-      <p id="saveInfo" class="small muted" aria-live="polite"></p>
+      <p id="saveInfo" class="small ok-text" aria-live="polite"></p>
+      <p class="small muted">«Para WhatsApp» la deja del tamaño justo: mandala como <strong>foto</strong> tocando <strong>HD</strong> y no pierde calidad.</p>
+      <details class="more">
+        <summary>Formato y metadatos</summary>
+        <div class="more-body">
+          <div class="seg" role="radiogroup" aria-label="Formato">
+            <label><input type="radio" name="fmt" value="jpeg" checked /> JPEG</label>
+            <label><input type="radio" name="fmt" value="png" /> PNG</label>
+            <label><input type="radio" name="fmt" value="webp" /> WebP</label>
+          </div>
+          <label id="qualityRow" class="field">Calidad <span class="row"><input type="range" id="quality" min="95" max="100" value="95" /><output id="qval">95</output></span></label>
+          <p id="webpNote" class="small muted" hidden>Este navegador no puede guardar WebP.</p>
+          <label class="check"><input type="checkbox" id="keepExif" checked /> Conservar datos de la cámara y la fecha</label>
+          <label class="check sub"><input type="checkbox" id="stripGps" checked /> Quitar la ubicación GPS</label>
+        </div>
+      </details>
+    </section>
+
+    <section id="secFile" class="card compact" hidden aria-labelledby="hFile">
+      <h2 class="h" id="hFile"><span class="num">1</span> Tu foto</h2>
+      <p id="fileInfo" class="small muted"></p>
+      <ul id="warnings" class="warnings" aria-live="polite"></ul>
+      <div id="secDiag" hidden>
+        <p id="diagText" class="diag"></p>
+        <details class="more">
+          <summary>Ver el análisis</summary>
+          <ul id="chips" class="chips" aria-label="Detalles del análisis"></ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="card hide-nophoto" aria-labelledby="hStyle">
+      <h2 class="h" id="hStyle"><span class="num">2</span> Cómo mejorarla</h2>
+      <div class="presets" role="radiogroup" aria-labelledby="hStyle">
+        <label class="preset"><input type="radio" name="preset" value="natural" /><span class="pi"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zm0 0 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Natural</b><small>Cambios suaves</small></span></label>
+        <label class="preset"><input type="radio" name="preset" value="equilibrado" checked /><span class="pi"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M12 4v16M6 20h12M5 8h14M5 8l-3 6a3 3 0 0 0 6 0zm14 0-3 6a3 3 0 0 0 6 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Equilibrado</b><small>Recomendado</small></span></label>
+        <label class="preset"><input type="radio" name="preset" value="maximo" /><span class="pi"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Máximo</b><small>Más nítida, en 4K</small></span></label>
+      </div>
+
+      <div class="opt ultra-opt">
+        <label class="switch"><input type="checkbox" id="ultra" role="switch" /><span class="track" aria-hidden="true"></span>
+          <span class="opt-text"><b><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" fill="currentColor"/></svg> Modo Ultra <em class="badge">Nube · gratis</em></b><small>IA generativa: inventa detalle realista (pelo, ropa, fondo) y amplía x4.</small></span>
+        </label>
+        <p class="small ultra-warn" id="ultraWarn" hidden>La foto <strong>se sube</strong> a Hugging Face para procesarla (el resto de la página no sube nada). Unas pocas fotos gratis por día. Uso no comercial (InvSR).</p>
+        <details class="more ultra-token">
+          <summary>Más fotos por día con tu cuenta de Hugging Face</summary>
+          <div class="more-body">
+            <label class="field">Token de lectura <input type="password" id="hfToken" autocomplete="off" spellcheck="false" placeholder="hf_…" /></label>
+            <p class="small muted">Crealo gratis en huggingface.co → Settings → Access Tokens (tipo «Read»). Queda guardado solo en este navegador.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="opt faces-opt">
+        <label class="switch"><input type="checkbox" id="faceRestore" role="switch" checked /><span class="track" aria-hidden="true"></span>
+          <span class="opt-text"><b>Mejorar caras</b><small>Redibuja ojos, boca y piel borrosos. Uso no comercial (CodeFormer).</small></span>
+        </label>
+        <label class="fidelity"><span class="row between"><span>Más nítidas</span><span>Más parecidas</span></span>
+          <input type="range" id="faceFid" min="0" max="100" step="5" value="70" aria-label="Caras: más nítidas o más parecidas a la foto" aria-describedby="v-fid" /><output id="v-fid">70 %</output>
+        </label>
+      </div>
+
+      <details class="more">
+        <summary>Más opciones</summary>
+        <div class="more-body">
+          <label class="field">Tamaño final
+            <select id="scale">
+              <option value="auto" selected>Automático (según la foto)</option>
+              <option value="1">Igual que la original</option>
+              <option value="2">El doble (x2)</option>
+              <option value="4">Cuatro veces (x4, fotos chicas)</option>
+              <option value="uhd">4K (≈ 3840 px)</option>
+            </select>
+          </label>
+          <p class="sub-h">Ajustes finos</p>
+          <div class="sliders">
+            <label>Quitar ruido <input type="range" id="f-noise" min="0" max="200" step="5" value="100" aria-describedby="v-noise" /><output id="v-noise">100 %</output></label>
+            <label>Nitidez <input type="range" id="f-detail" min="0" max="200" step="5" value="100" /><output>100 %</output></label>
+            <label>Contraste local <input type="range" id="f-clarity" min="0" max="200" step="5" value="100" /><output>100 %</output></label>
+            <label>Color <input type="range" id="f-color" min="0" max="200" step="5" value="100" /><output>100 %</output></label>
+            <label>Grano de película <input type="range" id="f-grain" min="0" max="200" step="5" value="100" /><output>100 %</output></label>
+            <button id="fineReset" type="button" class="btn ghost small">Volver a los valores normales</button>
+          </div>
+          <p class="sub-h">Avanzado</p>
+          <div class="opts">
+            <label class="check"><input type="checkbox" id="lite" /> Modo liviano <small class="muted">(celulares: usa menos memoria)</small></label>
+            <label class="check"><input type="checkbox" id="forceWasm" /> No usar la placa de video</label>
+            <label class="check"><input type="checkbox" id="despeckle" checked /> Quitar motas de polvo <small class="muted">(fotos escaneadas)</small></label>
+            <label class="check"><input type="checkbox" id="classic" /> Sin IA <small class="muted">(solo luz y color, para comparar)</small></label>
+            <p class="small muted">Modelos de IA guardados: <span id="cacheInfo">—</span> <button id="clearCache" type="button" class="linkbtn">Borrar</button></p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="secPlan" class="card compact plan" hidden aria-labelledby="hPlan">
+      <details class="more">
+        <summary id="hPlan">Qué se va a hacer <span id="planInfo" class="small muted"></span></summary>
+        <ol id="planSteps" class="steps small"></ol>
+      </details>
     </section>
 
     <section id="secRun" class="card run" hidden>
@@ -204,13 +228,13 @@
       </div>
       <p id="error" class="error" role="alert" hidden></p>
       <div class="row nowrap">
-        <button id="go" type="button" class="btn primary big">Mejorar foto</button>
+        <button id="go" type="button" class="btn primary big"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" fill="currentColor"/></svg> <span>Mejorar foto</span></button>
         <button id="cancel" type="button" class="btn" hidden>Cancelar</button>
       </div>
     </section>
 
     <footer class="foot small muted">
-      <p>Procesamiento 100 % local con modelos abiertos (licencias BSD/Apache/MIT; el restaurador de caras CodeFormer, <a href="./licenses/CodeFormer-S-Lab-License-1.0.txt">S-Lab, solo uso no comercial</a>). <a href="./bench.html">Prueba de velocidad (técnica)</a></p>
+      <p>Modelos abiertos (BSD/Apache/MIT). Caras (CodeFormer) y Modo Ultra (InvSR): <a href="./licenses/CodeFormer-S-Lab-License-1.0.txt">licencia S-Lab, solo uso no comercial</a>. <a href="./bench.html">Prueba de velocidad</a></p>
     </footer>
   </aside>
 </main>

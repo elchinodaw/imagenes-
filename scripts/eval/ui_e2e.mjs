@@ -144,10 +144,11 @@ await page.screenshot({ path: `${OUT}/08_resultado_oscuro.png` });
 await axe(page, 'resultado (oscuro)');
 await page.click('#theme'); // → auto
 
-// exportar en los tres formatos
+// exportar en los tres formatos (las opciones están en el desplegable «Formato y metadatos»)
+await page.click('#secExport details.more > summary');
 const exported = {};
 for (const [fmt, keep] of [['jpeg', true], ['png', true], ['webp', true], ['jpeg', false]]) {
-  await page.check(`input[name="fmt"][value="${fmt}"]`);
+  await page.click(`label:has(> input[name="fmt"][value="${fmt}"])`);
   await page.setChecked('#keepExif', keep);
   const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), page.click('#save')]);
   const name = `${keep ? '' : 'sinexif_'}${dl.suggestedFilename()}`;
@@ -157,7 +158,7 @@ for (const [fmt, keep] of [['jpeg', true], ['png', true], ['webp', true], ['jpeg
 }
 check('Descargas con nombre "<original>-mejorada.<ext>"', exported.jpeg === 'exif_gps-mejorada.jpg' && exported.png === 'exif_gps-mejorada.png' && exported.webp === 'exif_gps-mejorada.webp', JSON.stringify(exported));
 await page.setChecked('#keepExif', true);
-await page.check('input[name="fmt"][value="jpeg"]');
+await page.click('label:has(> input[name="fmt"][value="jpeg"])');
 await page.screenshot({ path: `${OUT}/09_guardado.png` });
 
 // ---------------------------------------------------------------- lote
@@ -208,7 +209,7 @@ const gp = await (await g.newContext()).newPage();
 await gp.goto(BASE + '/');
 await gp.evaluate(() => window.__app.ready);
 const acc = await gp.textContent('#accel');
-check('WebGPU detectado y anunciado', /GPU/.test(acc), acc);
+check('WebGPU detectado y anunciado', /rápido/.test(acc) && /GPU/.test(await gp.getAttribute('#accel', 'title')), acc);
 await g.close();
 await browser.close();
 
