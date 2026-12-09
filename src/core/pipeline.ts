@@ -151,6 +151,16 @@ function bounds(count: number, C: number, scaleOut: number, total: number): numb
   return b;
 }
 
+/**
+ * Radio del anclaje de colores al original en modo Ultra. El modelo generativo aporta estructura hasta ~2 px de
+ * entrada (8 px de salida a x4): anclar por debajo de eso borraba parte de ese detalle. Solo se anclan tono y color
+ * de zonas grandes.
+ */
+function cloudAnchor(tx: number): number {
+  const env = (globalThis as { process?: { env?: Record<string, string> } }).process?.env?.ANCHOR;
+  return env ? Number(env) : 3 * tx;
+}
+
 export interface EnhanceResult {
   rgba: RGBA8;
   timings: Timings;
@@ -295,7 +305,7 @@ export async function enhance(img: Img, diag: Diagnosis, plan: Plan, ctx: Pipeli
     const Oup = resampleRegion(O, 0, 0, O.w, O.h, W, H, 0, y0, W, rows, W >= O.w ? 'cubic' : 'lanczos3');
     const Cup = resampleRegion(D, 0, 0, D.w, D.h, W, H, 0, y0, W, rows, tx >= 1 ? 'cubic' : 'lanczos3');
     if (plan.sr.kind !== 'bicubic') {
-      anchorLowFreq(S, Cup, Math.min(7, 1.1 * tx + 1));
+      anchorLowFreq(S, Cup, plan.sr.kind === 'cloud' ? cloudAnchor(tx) : Math.min(7, 1.1 * tx + 1));
       if (plan.srMix < 1) for (let i = 0; i < S.d.length; i++) S.d[i] = Cup.d[i] + plan.srMix * (S.d[i] - Cup.d[i]);
     }
     reinjectTexture(S, Oup, {

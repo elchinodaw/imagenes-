@@ -30,7 +30,7 @@ describe('modo Ultra (nube)', () => {
     expect(p.cloud).not.toBeNull();
     expect(p.outW).toBe(p.cloud!.inW * 4);
     expect(p.denoise.kind).toBe('none');
-    expect(p.sharpen.amount).toBe(0);
+    expect(p.sharpen.amount).toBeLessThanOrEqual(0.5);
     expect(p.models.every((m) => m === 'codeformer')).toBe(true);
     // sin Ultra no hay nube
     expect(makePlan(fakeDiag(4000, 3000), { preset: 'equilibrado', scale: 2, fine }, { backend: 'wasm' }).cloud).toBeNull();

@@ -151,7 +151,8 @@ function cloudPlan(p: Plan, diag: Diagnosis, cap: number): Plan {
     sr: { kind: 'cloud', model: null, modelScale: CLOUD_SCALE, tile: 256, margin: 0 },
     srMix: 1,
     texture: 0,
-    sharpen: { amount: 0, radius: 1 },
+    // el ajuste de tono (sombras/luces) baja el contraste local del detalle generado: se le devuelve con nitidez suave
+    sharpen: { amount: cloudSharpen(), radius: 1 },
     grain: 0,
     suggestedIntensity: 1,
     models: p.faceRestore ? ['codeformer'] : [],
@@ -193,4 +194,10 @@ export function estimateSeconds(plan: Plan, diag: Diagnosis): number {
   t += ((plan.outW * plan.outH) / 1e6) * c.classic * 6;
   if (plan.faceRestore) t += diag.faces.filter((f) => f.lm && Math.max(f.w, f.h) >= 24).length * c.face;
   return t;
+}
+
+/** Medido en la foto de prueba: 0,4 devuelve casi todo el detalle fino que el tono le saca a la salida de InvSR (3,25 → 3,63; InvSR 4,29), sin halos. */
+function cloudSharpen(): number {
+  const env = (globalThis as { process?: { env?: Record<string, string> } }).process?.env?.CSHARP;
+  return env ? Number(env) : 0.4;
 }

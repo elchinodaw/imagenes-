@@ -1,5 +1,6 @@
 // Procesa archivos sueltos (por ejemplo, fotos del usuario) y guarda original ampliado + resultado.
 // Uso: OUT=dir PRESET=maximo SCALE=4 npx tsx scripts/dev/run-files.ts foto1.jpg foto2.jpg
+// Modo Ultra sin red: CLOUD=salida_x4_de_la_nube.png (una sola foto); NOFACES=1 omite el restaurador de caras.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { basename } from 'node:path';
 import { PNG } from 'pngjs';
@@ -22,12 +23,14 @@ for (const p of process.argv.slice(2)) {
   const ctx = { runner, progress: () => {}, cancelled: () => false };
   const diag = await analyze(img, jq, ctx);
   const opts: EnhanceOptions = { preset: (process.env.PRESET as EnhanceOptions['preset']) || 'equilibrado', scale: scaleEnv === 'auto' ? 'auto' : (Number(scaleEnv) as 1 | 2 | 4), fine: { noise: 1, detail: 1, clarity: 1, color: 1, grain: 1 } };
+  if (process.env.CLOUD) opts.ultra = true;
+  if (process.env.NOFACES) opts.faceRestore = false;
   const plan = makePlan(diag, opts, { backend: 'webgpu' });
   if (process.env.SCU) { plan.denoise = { kind: 'scunet', strength: Number(process.env.SCU) }; if (!plan.models.includes('scunet-real')) plan.models.unshift('scunet-real'); }
   if (process.env.SRMIX) plan.srMix = Number(process.env.SRMIX);
   if (process.env.FACEP) plan.faceProtect = Number(process.env.FACEP);
   const t = performance.now();
-  const r = await enhance(img, diag, plan, ctx);
+  const r = await enhance(img, diag, plan, ctx, process.env.CLOUD ? fromRGBA(loadRGBA(process.env.CLOUD)) : undefined);
   save(`${outDir}/${name}_ia.png`, r.rgba);
   save(`${outDir}/${name}_orig.png`, upscaleOriginal(img, plan.outW, plan.outH));
   console.log(name, JSON.stringify({ jq, labels: diag.labels.map((l) => l.text), faces: diag.faces.length, noise: diag.noise, out: `${plan.outW}x${plan.outH}`, denoise: plan.denoise, sr: plan.sr.model, srMix: plan.srMix, intensity: plan.suggestedIntensity, ms: Math.round(performance.now() - t) }));
